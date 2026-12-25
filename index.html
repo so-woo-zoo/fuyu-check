@@ -42,7 +42,7 @@ details{margin-top:24px;border-top:1px solid var(--line)}summary{padding:14px 4p
 #days{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
 #days button{font-size:14px;line-height:1.35;font-weight:400;padding:6px 2px;background:var(--card);color:var(--ink);border-color:var(--line)}
 #days b{display:block;font-size:16px}#days [aria-pressed=true]{background:var(--soft);border:2px solid var(--deep)}
-#send{margin-top:24px}#msg{min-height:1.6em;color:var(--sub);font-size:14px}
+#send{margin-top:24px}#msg,#sync{min-height:1.6em;color:var(--sub);font-size:14px}
 :focus-visible{outline:3px solid #1769aa;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;border-radius:20px;padding:22px 34px;text-align:center;box-shadow:0 10px 40px #3d336440;opacity:0;min-width:230px}
@@ -55,7 +55,7 @@ button:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
-<div id="shared" hidden><b>送られてきた進捗</b>（見るだけ） <button class="o" id="mine">自分のチェック表を開く</button></div>
+<div id="shared" hidden><b id="live">送られてきた進捗</b>（見るだけ） <button class="o" id="mine">自分のチェック表を開く</button></div>
 <div class="wrap">
 <h1 id="title"></h1><p id="count" aria-live="polite"></p><div id="dots" aria-hidden="true"></div>
 <div class="cols"><div>
@@ -72,7 +72,7 @@ button:disabled{opacity:.4;cursor:default}
  <section id="late" hidden><h3>前の日の残り</h3><small>余裕がある日に、1つだけ</small><div id="late1"></div><details id="lm"><summary></summary><div id="late2"></div></details></section>
 </div></div>
 <details id="other"><summary>ほかの日と全体の進み具合</summary><p id="sum"></p><div id="ob"></div><div id="days"></div></details>
-<button class="d" id="send">今の進捗を共有</button><p id="msg" aria-live="polite"></p>
+<button class="d" id="send">今の進捗を共有</button><p id="msg" aria-live="polite"></p><p id="sync"></p>
 </div>
 <div id="burst" aria-hidden="true"></div><div id="toast" role="status"></div>
 <script>
@@ -116,7 +116,7 @@ const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e
 let done,view,sel,today,cur,skipped=[],tm=get(TK,null),lastPt=0,goals=get(GK,{}),ests=get(EK,{}),res=get(RK,{}),pool=[],light=get(LK,[]);
 const est=t=>ests[t[0]]||EST[t[0]]||(t[1]===F[0]?5:15);
 const next=(t,sofar)=>{const e=est(t),l=e-sofar;return l<=0?5:e<=20?l:Math.min(ROUND,l)};
-const mark=(id,on)=>{on?done.add(id):done.delete(id);put(KEY,[...done]);if(on)cheer(id)};
+const mark=(id,on)=>{on?done.add(id):done.delete(id);put(KEY,[...done]);if(room){queue[id]=on;put(QK,queue);flush()}if(on)cheer(id)};
 // 1日=1セット、課題1つ=1点。前の日の振り返りだけは、あとから問わない。相手の得点は出さない
 const bloom=q=>q[3].every(t=>done.has(t[0])||(t[1]===F[0]&&q[0]<today));
 const BALL='<circle r="11" fill="#fff" stroke="#62578a" stroke-width="2"/><path d="M0-11Q-3-2 0 0Q8-1 10-5M0 0Q-8 4-9 6M0 0Q3 8 1 11M-10-4Q-5-3-2-9" fill="none" stroke="#62578a" stroke-width="1.6"/>';
@@ -225,11 +225,55 @@ $('stop').onclick=()=>{setTimer(null);draw()};
 $('ok').onclick=()=>{mark(cur[0],true);setTimer(null);draw()};
 $('skip').onclick=()=>{skipped.push(cur[0]);if(pool.every(t=>skipped.includes(t[0])))skipped=[];draw()};
 setInterval(tick,500);
+// 同期：#k-合言葉 = チェックする人、#w-合言葉 = 見るだけ。合言葉はこのファイルに書かない
+const DB='https://fuyu-check-default-rtdb.asia-southeast1.firebasedatabase.app',QK='fuyu2026-queue',MK='fuyu2026-room';
+let room=null,live=false,es=null,remote={},first=true,busy=false,queue=get(QK,{});
+const roomUrl=()=>`${DB}/rooms/${room}/done.json`;
+function status(ok){
+  $('sync').textContent=!room||view?'':ok?'チェックは、おうちの人の画面にも表示されます':'いまはオフライン。つながったら自動で送ります';
+  if(live)$('live').textContent=ok?'リアルタイムで表示中':'つなぎ直しています…';
+}
+function apply(){
+  const n=new Set(ids.filter(i=>!live&&i in queue?queue[i]:remote[i])),add=[...n].filter(i=>!done.has(i));
+  if(n.size===done.size&&!add.length)return;
+  done=n;if(!live)put(KEY,[...done]);draw();
+  if(live&&!first&&add.length)cheer(add.at(-1));
+}
+async function flush(){
+  if(busy||view||!room||!Object.keys(queue).length)return;
+  busy=true;const snap={...queue};let ok=false;
+  try{
+    ok=(await fetch(roomUrl(),{method:'PATCH',keepalive:true,body:JSON.stringify(Object.fromEntries(Object.entries(snap).map(([k,v])=>[k,v||null])))})).ok;
+    if(ok){Object.assign(remote,snap);for(const k in snap)if(queue[k]===snap[k])delete queue[k];put(QK,queue)}
+  }catch{}
+  busy=false;status(ok);if(ok)flush();
+}
+function connect(){
+  es?.close();es=null;first=true;if(!room)return status(false);
+  const me=es=new EventSource(roomUrl());
+  const on=full=>e=>{
+    if(me!==es)return;
+    const {path,data}=JSON.parse(e.data);
+    if(path==='/'){
+      if(full)remote=data||{};else Object.assign(remote,data);
+      if(full&&!data&&first&&!live){done.forEach(i=>queue[i]=true);put(QK,queue)}
+    }else remote[path.slice(1)]=data;
+    apply();first=false;status(true);flush();
+  };
+  es.addEventListener('put',on(true));es.addEventListener('patch',on(false));
+  es.onerror=()=>{if(me===es)status(false)};
+}
+setInterval(()=>{if(room&&(!es||es.readyState===2))connect();flush()},20000);
+addEventListener('online',()=>{if(room)connect()});
 function start(){
   const m=location.hash.match(/^#p-([a-z0-9]*)$/);today=day(0);
-  view=!!m;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:get(KEY,[])).filter(x=>ids.includes(x)));
+  const r=location.hash.match(/^#([kw])-([a-z0-9]{32,64})$/),old=get(MK,null);
+  live=r?.[1]==='w';room=r?r[2]:m?null:old;
+  view=!!m||live;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:live?[]:get(KEY,[])).filter(x=>ids.includes(x)));
   sel=plan.findIndex(p=>p[0]>=today);if(sel<0)sel=plan.length-1;
-  $('shared').hidden=!view;$('send').hidden=view;$('other').open=view;draw();
+  if(room&&!live&&room!==old){done.forEach(i=>queue[i]=true);put(QK,queue);put(MK,room)}
+  $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;
+  $('shared').hidden=!view;$('send').hidden=view;$('other').open=view;draw();connect();
 }
 $('mine').onclick=()=>{location.hash=''};
 $('send').onclick=async()=>{
@@ -240,7 +284,7 @@ $('send').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')$('msg').textContent='送れませんでした。もう一度押してください。'}
 };
 addEventListener('hashchange',start);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day(0)!==today)start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(day(0)!==today)start();else if(room)connect()});
 start();
 }
 </script>
