@@ -59,9 +59,12 @@ button:disabled{opacity:.4;cursor:default}
 #w2{margin-top:6px!important;font-size:16px}#w3{font-size:14px;color:#e3e4e8}
 .watch h3{font-size:15px;margin:18px 0 0}.watch label.t{min-height:46px;padding:8px 0;gap:10px;font-size:16px;line-height:1.4;cursor:default}.watch label.t small{font-size:13px}.watch label.t>.min{font-size:13px}
 .watch input[type=checkbox]{width:24px;height:24px;cursor:default}.watch input:checked{background-size:16px!important}.watch input:checked+span small{display:none}
-.watch #page{position:relative;will-change:transform}.ghost{position:absolute;width:100%}.watch #other{display:none}.watch .wrap{padding-top:0;min-height:calc(100vh - 44px);touch-action:pan-y;overflow-x:clip}
-.watch #shared{display:flex;align-items:center;min-height:44px;padding:4px 16px}#back{margin-left:auto;min-height:36px;padding:2px 14px;font-size:14px}
-.watch #days{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;margin:0 -16px 12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}.watch #days::-webkit-scrollbar{display:none}
+.watch{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.watch .wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0}.watch #page,.watch #other,.watch #msg,.watch #sync{display:none}
+#pager{display:none}.watch #pager{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}#pager::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;padding:14px 16px 40px}
+.watch #shared{flex:none;display:flex;align-items:center;min-height:44px;padding:4px 16px}#back{margin-left:auto;min-height:36px;padding:2px 14px;font-size:14px}
+.watch #days{flex:none;position:relative;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}.watch #days::-webkit-scrollbar{display:none}
 .watch #days button{flex:0 0 58px;font-size:12px;padding:5px 0;border-radius:10px;border-width:2px}.watch #days b{font-size:15px}.watch #days .full{background:var(--acc);border-color:var(--acc)}.watch #days [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}.watch #days .full[aria-pressed=true]{border-color:var(--acc)}
 [hidden]{display:none!important}
 @media(min-width:1000px){.wrap{max-width:1120px;padding:32px 36px 48px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}#now{padding:30px 28px}.cols h3:first-child{margin-top:0}}
@@ -87,6 +90,7 @@ button:disabled{opacity:.4;cursor:default}
  <section id="late" hidden><h3>前の日の残り</h3><small>余裕がある日に、1つだけ</small><div id="late1"></div><details id="lm"><summary></summary><div id="late2"></div></details></section>
 </div></div>
 </div>
+<div id="pager"></div>
 <details id="other"><summary>ほかの日と全体の進み具合</summary><p id="sum"></p><div id="ob"></div><div id="days"></div></details>
 <button class="d" id="send">今の進捗を共有</button><p id="msg" aria-live="polite"></p><p id="sync"></p>
 </div>
@@ -223,7 +227,7 @@ function draw(){
     $('back').hidden=sel===todayIdx();
     [...$('days').children].forEach((x,i)=>x.classList.toggle('full',plan[i][3].every(t=>done.has(t[0]))));
   }
-  if(live&&!quiet)center();
+  if(live&&!quiet)return paint();
   tick();
 }
 function tick(){
@@ -291,73 +295,31 @@ function connect(){
 }
 setInterval(()=>{if(room&&(!es||es.readyState===2))connect();flush()},20000);
 addEventListener('online',()=>{if(room)connect()});
-// 見るだけの画面：日付の帯とフリック
+// 見るだけの画面：14日分を横に並べ、めくる動きはスマホ標準の横スクロールに任せる
 const todayIdx=()=>{const i=plan.findIndex(p=>p[0]>=today);return i<0?plan.length-1:i};
-let shown=-1;
-function center(){
-  const d=$('days'),b=d.children[sel],x=b.offsetLeft-(d.clientWidth-b.offsetWidth)/2;
-  if(shown!==sel)d.scrollTo({left:x,behavior:shown<0||calm.matches?'auto':'smooth'});
-  shown=sel;
+const PG=$('pager');let quiet=false,fresh=true;
+plan.forEach(()=>PG.append(el('div',0,'pane')));
+function paint(){
+  const own=sel;quiet=true;
+  plan.forEach((_,i)=>{sel=i;draw();PG.children[i].replaceChildren(...$('page').cloneNode(true).childNodes)});
+  sel=own;draw();quiet=false;
+  if(fresh){fresh=false;PG.scrollLeft=sel*PG.clientWidth}
+  strip();
 }
-// 隣の日を写しで作って横に並べ、指と一緒に動かす。写しは #page の後ろに置くので $() は本物を返す
-const W=document.querySelector('.wrap'),P=$('page');
-let slide=null,quiet=false,touch=null;
-function prepare(to){
-  const own=sel;quiet=true;sel=to;draw();const g=P.cloneNode(true);sel=own;draw();quiet=false;
-  const w=W.clientWidth,dir=to>own?1:-1,top=Math.min(scrollY,$('shared').offsetHeight);
-  g.removeAttribute('id');g.className='ghost';g.style.cssText=`left:${dir*w}px;top:${scrollY-top}px`;g.inert=true;P.append(g);
-  slide={to,dir,w,top,g,x:0};
+// 日付の帯も、めくった分だけ一緒に動かす
+function strip(){
+  const d=$('days'),w=PG.clientWidth;if(!w)return;
+  const x=Math.max(0,Math.min(plan.length-1,PG.scrollLeft/w)),i=Math.floor(x),c=k=>{const b=d.children[Math.min(k,plan.length-1)];return b.offsetLeft+b.offsetWidth/2};
+  d.scrollLeft=c(i)+(c(i+1)-c(i))*(x-i)-d.clientWidth/2;
 }
-function move(x){slide.x=x;P.style.transform=`translateX(${x}px)`}
-function settle(ok){
-  const m=slide,end=ok?-m.dir*m.w:0,an=P.animate([{transform:`translateX(${m.x}px)`},{transform:`translateX(${end}px)`}],{duration:calm.matches?0:Math.max(140,300*Math.abs(end-m.x)/m.w),easing:'cubic-bezier(.2,.75,.3,1)',fill:'forwards'});
-  m.finish=()=>{
-    if(slide!==m)return;
-    slide=null;m.g.remove();P.style.transform='';an.cancel();
-    if(ok){sel=m.to;draw();scrollTo(0,m.top)}
-  };
-  an.onfinish=m.finish;
-}
-function drop(){if(slide){slide.g.remove();slide=null}P.style.transform=''}
-function go(i){
-  slide?.finish?.();if(slide||i<0||i>=plan.length||i===sel)return;
-  prepare(i);settle(true);
-}
-$('back').onclick=()=>go(todayIdx());
-function onMove(e){
-  const t=e.touches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;
-  if(e.touches.length>1)return onEnd();
-  if(!touch.on){
-    if(Math.hypot(dx,dy)<8)return;
-    if(Math.abs(dx)<=Math.abs(dy)*1.2)return release();
-    touch.on=true;touch.x0=t.clientX;
-  }
-  if(e.cancelable)e.preventDefault();
-  const x=t.clientX-touch.x0,to=sel+(x<0?1:-1);
-  touch.log.push([e.timeStamp,t.clientX]);while(touch.log.length>2&&e.timeStamp-touch.log[0][0]>90)touch.log.shift();
-  if(slide&&slide.to!==to)drop();
-  if(to<0||to>=plan.length){P.style.transform=`translateX(${x*.25}px)`;touch.edge=x*.25;return}
-  touch.edge=0;if(!slide&&x)prepare(to);
-  if(slide)move(Math.max(-slide.w,Math.min(slide.w,x)));
-}
-function release(){
-  const n=touch?.el;touch=null;if(!n)return;
-  n.removeEventListener('touchmove',onMove);n.removeEventListener('touchend',onEnd);n.removeEventListener('touchcancel',onCancel);
-}
-function onEnd(e){
-  const t=touch;release();
-  if(!slide){if(t?.edge){P.style.transform='';if(!calm.matches)P.animate([{transform:`translateX(${t.edge}px)`},{transform:'none'}],{duration:200,easing:'ease-out'})}return}
-  const [a,b]=[t.log[0],t.log.at(-1)],still=e&&e.timeStamp-b[0]>120,v=still||b[0]===a[0]?0:(b[1]-a[1])/(b[0]-a[0]);
-  settle(Math.abs(v)>.3?Math.sign(v)===-slide.dir:Math.abs(slide.x)>slide.w*.4);
-}
-function onCancel(){release();if(slide)settle(false);else P.style.transform=''}
-W.addEventListener('touchstart',e=>{
-  if(!live||e.touches.length>1||e.target.closest('#days')||e.touches[0].clientX<=24)return;
-  slide?.finish?.();release();
-  const t=e.touches[0],n=e.target;touch={x:t.clientX,y:t.clientY,el:n,log:[[e.timeStamp,t.clientX]]};
-  // 描き直しで行が消えても指を追えるように、触れた要素そのもので受ける
-  n.addEventListener('touchmove',onMove,{passive:false});n.addEventListener('touchend',onEnd);n.addEventListener('touchcancel',onCancel);
+PG.addEventListener('scroll',()=>{
+  if(!live||!PG.clientWidth)return;
+  const i=Math.max(0,Math.min(plan.length-1,Math.round(PG.scrollLeft/PG.clientWidth)));
+  if(i!==sel){sel=i;[...$('days').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('back').hidden=i===todayIdx()}
+  strip();
 },{passive:true});
+const go=i=>PG.scrollTo({left:i*PG.clientWidth,behavior:calm.matches||Math.abs(i-sel)>1?'auto':'smooth'});
+$('back').onclick=()=>go(todayIdx());
 function start(){
   const m=location.hash.match(/^#p-([a-z0-9]*)$/);today=day(0);
   const r=location.hash.match(/^#([kw])-([a-z0-9]{32,64})$/),old=get(MK,null);
@@ -365,7 +327,7 @@ function start(){
   view=!!m||live;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:live?[]:get(KEY,[])).filter(x=>ids.includes(x)));
   sel=plan.findIndex(p=>p[0]>=today);if(sel<0)sel=plan.length-1;
   if(room&&!live&&room!==old){done.forEach(i=>queue[i]=true);put(QK,queue);put(MK,room)}
-  $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;document.body.classList.toggle('watch',live);$('back').hidden=true;shown=-1;live?$('page').before($('days')):$('other').append($('days'));
+  $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;document.body.classList.toggle('watch',live);$('back').hidden=true;fresh=true;live?$('page').before($('days')):$('other').append($('days'));
   $('shared').hidden=!view;$('send').hidden=view;$('other').open=view;draw();connect();
 }
 $('mine').onclick=()=>{location.hash=''};
