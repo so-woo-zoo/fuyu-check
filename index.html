@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>冬休みチェック</title>
+<style>
+:root{color-scheme:light;--bg:#fbfafc;--card:#fff;--ink:#28262e;--sub:#625f6b;--line:#e5e2ec;--deep:#62578a;--soft:#efecf6;--track:#857bab}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:720px;margin:auto;padding:20px 16px 48px}
+#shared{background:var(--soft);padding:12px 16px}
+h1{font-size:24px;font-weight:600;margin:0}
+#count{margin:2px 0 8px;color:var(--sub)}
+#dots{display:flex;gap:6px;margin-bottom:20px}
+#dots i{flex:1;max-width:64px;height:8px;border-radius:4px;background:var(--line)}#dots i.on{background:var(--deep)}
+#now{background:var(--deep);color:#fff;border-radius:16px;padding:22px 20px}
+#now p{margin:0}#now h2{font-size:25px;line-height:1.35;font-weight:600;margin:4px 0 6px}
+#first{margin-top:12px!important;padding:10px 14px;background:#544a79;border-radius:8px}
+#clock{font-size:64px;font-weight:200;line-height:1.2;font-variant-numeric:tabular-nums}
+#tbar{height:12px;border-radius:6px;background:var(--track);overflow:hidden;margin:4px 0}#tbar i{display:block;height:100%;background:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:10px;padding:10px 18px;min-height:50px;cursor:pointer}
+.p{background:#fff;color:var(--deep);flex:1 1 150px}.s{background:transparent;color:#fff;border-color:#c5bedb}
+.d{background:var(--deep);color:#fff}.o{background:var(--card);color:var(--deep);border-color:#b9b1d0}
+h3{font-size:17px;font-weight:600;margin:26px 0 4px}
+label.t{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);min-height:62px;cursor:pointer}
+label.t>span{flex:1}label.t>.min{flex:none;font-size:15px;color:var(--sub);text-decoration:none}
+#est{display:flex;align-items:center;gap:12px;margin-top:14px}#est b{font-size:22px;font-weight:600}#est button{min-height:44px;padding:6px 14px}small{display:block;color:var(--sub);font-size:14px}
+input[type=checkbox]{appearance:none;flex:none;width:32px;height:32px;border:2px solid #857f95;border-radius:50%;margin:0;background:#fff;cursor:pointer}
+input:checked{background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/20px no-repeat!important;border-color:var(--deep)!important}
+input:checked+span{color:var(--sub);text-decoration:line-through}
+.ok{margin:0;padding:8px 12px;background:var(--soft);border-radius:0 0 8px 8px;font-size:14px;color:var(--deep);font-weight:600}
+.goal{display:flex;align-items:center;gap:8px;padding:0 4px 12px 50px;font-size:14px;border-bottom:1px solid var(--line)}
+.goal input{font:inherit;font-size:16px;flex:1;min-height:44px;padding:6px 10px;border:1px solid #b9b1d0;border-radius:8px;background:#fff;color:var(--ink)}
+.has{border-bottom:0!important}
+details{margin-top:24px;border-top:1px solid var(--line)}summary{padding:14px 4px;min-height:50px;cursor:pointer;color:var(--deep);font-weight:600}
+#lb{margin-top:14px}#lb button{font-size:14px;font-weight:400;min-height:44px;padding:6px 14px}
+#res{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:24px}#res h3{margin:0}#rn{margin:2px 0;font-size:15px}
+#late details{margin:0;border:0}
+#days{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+#days button{font-size:14px;line-height:1.35;font-weight:400;padding:6px 2px;background:var(--card);color:var(--ink);border-color:var(--line)}
+#days b{display:block;font-size:16px}#days [aria-pressed=true]{background:var(--soft);border:2px solid var(--deep)}
+#send{margin-top:24px}#msg{min-height:1.6em;color:var(--sub);font-size:14px}
+:focus-visible{outline:3px solid #1769aa;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;border-radius:20px;padding:22px 34px;text-align:center;box-shadow:0 10px 40px #3d336440;opacity:0;min-width:230px}
+#toast svg{width:220px;height:104px;display:block;margin:0 auto 6px}#toast b{display:block;font-size:22px;font-weight:600}#toast span{color:var(--sub);font-size:15px}
+#burst{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}#burst i{position:absolute;width:9px;height:14px;border-radius:2px}
+#fin{background:var(--soft);border-radius:16px;padding:22px 20px;text-align:center;margin-bottom:16px}#fin h2{font-size:25px;font-weight:600;margin:0}#fin p{margin:4px 0}
+.sets{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:14px auto}.sets span{display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 0 7px}.sets small{font-size:13px}.sets .won{background:var(--deep);border-color:var(--deep)}.sets .won small{color:#fff}.sets svg,.sets i{width:26px;height:26px}.sets i{border:2px dashed #cfc9de;border-radius:50%}
+[hidden]{display:none!important}
+@media(min-width:1000px){.wrap{max-width:1120px;padding:32px 36px 48px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}#now{padding:30px 28px}.cols h3:first-child{margin-top:0}}
+</style>
+</head>
+<body>
+<div id="shared" hidden><b>送られてきた進捗</b>（見るだけ） <button class="o" id="mine">自分のチェック表を開く</button></div>
+<div class="wrap">
+<h1 id="title"></h1><p id="count" aria-live="polite"></p><div id="dots" aria-hidden="true"></div>
+<div class="cols"><div>
+<section id="fin" hidden><h2>今日の分、完了</h2><p id="fm"></p><div id="fb"></div><p id="fc"></p></section>
+<section id="now">
+ <p id="lead">今やるのは、これだけ</p><h2 id="nt"></h2><p id="nn"></p><p id="first"></p>
+ <div id="est"><span>目安</span><button class="s" id="less" aria-label="5分短くする">−5</button><b id="em"></b><button class="s" id="more" aria-label="5分長くする">＋5</button></div>
+ <div id="timer" hidden><p id="clock"></p><div id="tbar"><i></i></div><p id="tmsg" aria-live="polite"></p></div>
+ <div class="btns"><button class="p" id="go">15分だけ始める</button><button class="p" id="ok">できた</button><button class="s" id="brk">5分休む</button><button class="s" id="stop">止める</button><button class="s" id="skip">別のにする</button></div>
+</section></div>
+<div>
+ <h3 id="lt">この日のリスト</h3><div id="list"></div><div id="lb"><button class="o" id="light"></button><small id="ln"></small></div>
+ <section id="res" hidden><h3 id="rt"></h3><p id="rn"></p><div id="rl"></div></section>
+ <section id="late" hidden><h3>前の日の残り</h3><small>余裕がある日に、1つだけ</small><div id="late1"></div><details id="lm"><summary></summary><div id="late2"></div></details></section>
+</div></div>
+<details id="other"><summary>ほかの日と全体の進み具合</summary><p id="sum"></p><div id="ob"></div><div id="days"></div></details>
+<button class="d" id="send">今の進捗を共有</button><p id="msg" aria-live="polite"></p>
+</div>
+<div id="burst" aria-hidden="true"></div><div id="toast" role="status"></div>
+<script>
+{
+// id は保存データの鍵なので変えない。[id, やること, 補足, 最初の一歩]
+const F=['しおり：前の日の振り返りを書く','2〜3行でOK。「今日」と「今日までの合計」の欄も','しおりとペンを出す'];
+const SCI='理科プリントを机に出す',ENG='英語プリントを机に出す',KAN='漢字の学習2を開く',ART='美術のプリントを出す';
+// 日付, ひとこと, ここまでで十分の個数(0=線なし), やること
+const plan=[
+['2026-12-26','朝マックの日',3,[['a6','しおり：冬休みの目標を書く','P3。生活・学習・家の手伝いに1つずつ','しおりのP3を開く'],['a1','しおり：活動計画を書く','','しおりとペンを出す'],['a2','理科プリント：ワークP48〜49の範囲','休み明けに同じ問題のテスト（98点満点）',SCI],['a3','英語プリント（比較級・最上級）1回目','1月上旬にテスト（100点）',ENG],['a4','漢字の学習 P30〜31','小テスト14の範囲。最初の授業でテスト',KAN]]],
+['2026-12-27','午前中。確認を先に',4,[['b0',...F],['i2','地理ノートを確認','プリント39〜52が書いて貼ってあるか。足りない分をやり終えたらチェック','地理ノートを開く'],['b4','クロッキー帳を確認','ハンコの持ち手と印面の絵、題名、プリント③が貼ってあるか。足りない分をやり終えたらチェック','クロッキー帳を探す'],['b5','終わった宿題がそろっているか確認','社会プリント・社会科見学・My Word of 2026。1か所にまとめる','3つを机に出す'],['b1','理科プリント：ワークP62〜63の範囲と化学反応式','',SCI],['b2','英語プリント（比較級・最上級）2回目','',ENG],['b3','漢字の学習 P32〜33','小テスト15の範囲',KAN]]],
+['2026-12-28','午後',2,[['c0',...F],['c1','漢字の学習 P34〜35','小テスト16の範囲',KAN],['c2','理科：P48〜49・P62〜63のまちがい直し','まちがえた問題だけ',SCI],['a5','美術ポスター：紹介する美術館・博物館を1つ決める','行かなくてもOK。ネットで調べて作れる',ART],['f3','美術ポスター：7つの項目を調べてメモする','名前／キャッチコピー／ある区と最寄り駅／特色と主な展示／注目した作品／感じた魅力と理由／参考サイト名',ART]]],
+['2026-12-29','午前だけ',0,[['d0',...F],['d1','漢字の学習 P36〜37','小テスト17の範囲。これで1周',KAN],['d2','勉強道具をバッグに入れる','しおり・理科・英語・漢字（小テスト14〜17も）・書き初めの道具と別紙','バッグを机の横に置く']]],
+['2026-12-30','朝ごはんのあと',2,[['e0',...F],['e1','理科：化学反応式を見ないで書く','','白い紙を1枚出す'],['e2','英語プリントのまちがい直し','まちがえた問題だけ',ENG],['e3','漢字の学習 P54〜57','走れメロスの語句',KAN]]],
+['2026-12-31','朝ごはんのあと',2,[['f0',...F],['c3','書き初めを1枚清書する','1/8提出。今日で終わらせる','道具を机に並べる'],['f1','漢字の学習 P58〜61','走れメロスの語句',KAN]]],
+['2027-01-01','ほぼお休み',0,[['g0',...F],['g1','お雑煮を調査する','写真を撮る・家族に具や味を聞く','お雑煮の写真を1枚撮る']]],
+['2027-01-02','午前中',2,[['h0',...F],['h1','お雑煮のカードをオクリンクプラスで提出','しめ切りは1/8の朝8時','オクリンクプラスを開く'],['h2','英語プリントをテストのつもりで解く','',ENG],['f2','理科：P48〜49の範囲をテストのつもりで解く','まちがいに印をつける',SCI],['h3','漢字の小テスト14・15を解く','答えはノートに書く。まちがえた字に印','小テスト14を机に出す']]],
+['2027-01-03','仕上げの日',2,[['i0',...F],['i1','美術ポスター：A4の紙に下書きして文字を書く','縦向き・片面・手書き。メモを見て自分の言葉で',ART],['i3','しおり：一番の思い出を1つ決める','何があった・どう思った・なぜ、をひとことずつメモ','カメラロールの写真を見る']]],
+['2027-01-04','午前だけ',2,[['j0',...F],['j1','漢字の小テスト16・17を解く','答えはノートに書く。まちがえた字に印','小テスト16を机に出す'],['j2','美術ポスター：絵と色で仕上げる','写真を貼ってもOK。最後に7項目と組・番号・氏名をチェック',ART],['j3','数学：基本の文章題を1問','式を立てるところまででOK','解く1問に丸をつける']]],
+['2027-01-05','午前だけ',2,[['k0',...F],['k1','理科リハーサル：P48〜49・P62〜63・化学反応式','全部解いて丸つけ',SCI],['k3','しおり：一番の思い出を書く','P7。1/3のメモを見ながら14行くらい','しおりのP7を開く'],['k2','数学：基本の文章題を1問','','解く1問に丸をつける']]],
+['2027-01-06','部活のあと、お昼を食べたらすぐ',3,[['l0',...F],['l1','英語プリントのリハーサル','全部解いて丸つけ',ENG],['l2','漢字リハーサル：小テスト14〜17','印をつけた字をもう一度書く','小テスト14〜17を机に出す'],['l4','しおり：3学期の抱負を書く','P7。5行くらい。書いたらおうちの人に渡して、保護者の欄をお願いする','しおりのP7を開く'],['l3','理科：まちがえた問題だけ','',SCI]]],
+['2027-01-07','部活の前に、持ち物の準備と予備',0,[['m0',...F],['m2','提出物をカバンに入れる','しおり・社会科見学・書き初め・社会プリント・地理ノート・美術ポスター','カバンを机の横に置く'],['m3','クロッキー帳と My Word of 2026 を用意','クロッキー帳は最初の美術、英語は1/12','クロッキー帳を探す'],['m4','持ち物チェック','通知表・上履き・体育館履き・朝読書の本・しおり。標準服も出しておく','通知表を探す']]],
+['2027-01-08','始業式。標準服で登校',0,[['n0',...F],['n1','提出物を全部出す','','カバンの中を見る']]]
+];
+// 目安（分）。書いていないものは15分、振り返りは5分。20分をこえるものは15分ずつに区切る
+const EST={a5:10,b4:10,b5:5,i3:5,k3:20,l4:10,m4:10,c3:45,d2:10,e1:10,f3:30,h1:10,i1:45,i2:10,j2:30,k1:30,l3:10,m2:10,m3:5,n1:5},ROUND=15;
+// 予備の時間（分）。残りがなければ自由時間
+const RES={'2026-12-29':30,'2027-01-04':30,'2027-01-05':45,'2027-01-06':15,'2027-01-07':60};
+// 残りを出す順：テストがあるもの→そのほか→数学。前日の1/7だけは1/8提出のものが先
+const TEST='a2 a3 a4 b1 b2 b3 c1 c2 d1 e1 e2 f2 h2 h3 j1 k1 l1 l2 l3'.split(' '),DUE='a6 a1 b5 i3 k3 l4 c3 f3 g1 h1 i1 i2 j2'.split(' '),LAST=['j3','k2'];
+const CHK=['i2','b4','b5']; // 早めに終わらせる確認
+const rank=(id,d)=>d<='2026-12-29'&&CHK.includes(id)?0:d==='2027-01-07'&&DUE.includes(id)?0:TEST.includes(id)?1:LAST.includes(id)?3:2;
+const GOAL=['a3','b2']; // 枚数を自分で書く課題
+const $=i=>document.getElementById(i),KEY='fuyu2026',TK='fuyu2026-timer',GK='fuyu2026-goal',EK='fuyu2026-est',RK='fuyu2026-reserve',LK='fuyu2026-light',LMAX=2; // しんどい日は冬休み中2回まで
+const ids=plan.flatMap(p=>p[3].map(t=>t[0])),pad=n=>String(n).padStart(2,'0');
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const get=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{$('msg').textContent='この画面では保存できません。SafariかChromeで開いてください。'}};
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,wd=d=>'日月火水木金土'[new Date(d+'T12:00').getDay()];
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+let done,view,sel,today,cur,skipped=[],tm=get(TK,null),lastPt=0,goals=get(GK,{}),ests=get(EK,{}),res=get(RK,{}),pool=[],light=get(LK,[]);
+const est=t=>ests[t[0]]||EST[t[0]]||(t[1]===F[0]?5:15);
+const next=(t,sofar)=>{const e=est(t),l=e-sofar;return l<=0?5:e<=20?l:Math.min(ROUND,l)};
+const mark=(id,on)=>{on?done.add(id):done.delete(id);put(KEY,[...done]);if(on)cheer(id)};
+// 1日=1セット、課題1つ=1点。前の日の振り返りだけは、あとから問わない。相手の得点は出さない
+const bloom=q=>q[3].every(t=>done.has(t[0])||(t[1]===F[0]&&q[0]<today));
+const BALL='<circle r="11" fill="#fff" stroke="#62578a" stroke-width="2"/><path d="M0-11Q-3-2 0 0Q8-1 10-5M0 0Q-8 4-9 6M0 0Q3 8 1 11M-10-4Q-5-3-2-9" fill="none" stroke="#62578a" stroke-width="1.6"/>';
+const board=()=>`<div class="sets" role="img" aria-label="${plan.length}セット中${plan.filter(bloom).length}セット獲得">${plan.map((q,i)=>`<span class="${bloom(q)?'won':''}"><small>${i+1}</small>${bloom(q)?`<svg viewBox="-13 -13 26 26">${BALL}</svg>`:'<i></i>'}</span>`).join('')}</div>`;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function confetti(n){
+  if(calm.matches)return;
+  for(let i=0;i<n;i++){
+    const e=el('i'),a=Math.random()*6.283,d=90+Math.random()*(n>30?380:140);
+    e.style.cssText=`left:${innerWidth/2}px;top:${innerHeight*.38}px;background:${['#8d7fc0','#62578a','#f2c94c','#c9c0e4'][i%4]}`;$('burst').append(e);
+    e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.8+(n>30?220:80)}px) rotate(${Math.random()*900-450}deg)`,opacity:0}],{duration:n>30?2400:1100,delay:380,easing:'cubic-bezier(.15,.7,.4,1)',fill:'both'}).onfinish=()=>e.remove();
+  }
+}
+const CALL=['よっしゃー！','ナイスキー！'];
+function cheer(id){
+  const i=plan.findIndex(q=>q[3].some(t=>t[0]===id)),q=plan[i],k=q[3].filter(t=>done.has(t[0])).length,n=q[3].length-k,set=bloom(q),win=plan.every(bloom),late=q[0]<today;
+  const a=win?'よっしゃー！勝利！':late?'ナイスレシーブ！':set?'よっしゃー！セット獲得！':k===1?'サービスエース！':CALL[done.size%CALL.length];
+  const b=win?'全14セット獲得。本当におつかれさま':late?(set?`落とさず拾って、第${i+1}セットも獲得`:'残りを拾って ＋1点'):set?`第${i+1}セットを取りました`:n===1?'＋1点。次でセットポイント':k===1?'＋1点。始めるのが一番大変':`＋1点。このセットあと${n}点`;
+  const T=$('toast');
+  T.innerHTML=`<svg viewBox="0 0 220 104" aria-hidden="true"><path d="M8 98h204" stroke="#b9b1d0" stroke-width="3" stroke-linecap="round"/><path d="M110 98V40M104 42h12M104 50h12M104 58h12M104 66h12" stroke="#8f88a3" stroke-width="2.5"/><g id="ball" transform="translate(178 86)">${BALL}</g></svg>`;
+  T.append(el('b',a),el('span',b));T.getAnimations().forEach(x=>x.cancel());
+  const c='translate(-50%,-50%) ',big=set||win;
+  T.animate([{opacity:0,transform:c},{opacity:1,transform:c,offset:.08},{opacity:1,transform:c,offset:.82},{opacity:0,transform:c}],{duration:win?4200:big?3000:1900});
+  if(!calm.matches)$('ball').animate([{transform:'translate(30px,70px)'},{transform:'translate(84px,16px)',offset:.55,easing:'ease-in'},{transform:'translate(178px,86px)',offset:.8,easing:'ease-out'},{transform:'translate(200px,66px)'}],{duration:620,easing:'ease-out',fill:'forwards'});
+  confetti(win?120:big?70:14);
+}
+function row(t){
+  const l=el('label',0,'t'),c=el('input'),s=el('span',t[1]),e=el('span',`${est(t)}分`,'min');
+  c.type='checkbox';c.id=t[0];c.checked=done.has(t[0]);c.disabled=view;
+  if(t[2])s.append(el('small',t[2]));
+  c.onchange=()=>{mark(t[0],c.checked);if(t[0]===cur?.[0])setTimer(null);draw();$(t[0])?.focus()};
+  l.append(c,s,e);
+  if(!GOAL.includes(t[0])||view)return [l];
+  l.classList.add('has');
+  const g=el('label','どこまで','goal'),i=el('input');i.type='text';i.id='goal-'+t[0];i.placeholder='例：1枚目の問5まで';i.value=goals[t[0]]||'';
+  i.oninput=()=>{goals[t[0]]=i.value;put(GK,goals);if(cur?.[0]===t[0])$('nn').textContent=note(t)};
+  g.append(i);return [l,g];
+}
+const note=t=>goals[t[0]]?`${goals[t[0]]}まで`.replace(/までまで$/,'まで'):t[2];
+function setTimer(v){tm=v;put(TK,v)}
+function draw(){
+  const p=plan[sel],ts=p[3],k=ts.filter(t=>done.has(t[0])).length,left=ts.filter(t=>!done.has(t[0])),lite=!view&&!!p[2]&&light.includes(p[0]);
+  $('title').textContent=`${p[0]===today?'今日 ':p[0]===day(1)?'明日 ':''}${md(p[0])}（${wd(p[0])}）`;
+  $('count').textContent=k===ts.length?`第${sel+1}セット獲得。おつかれさま`:lite&&ts.slice(0,p[2]).every(t=>done.has(t[0]))?'タイムアウト中。今日はここまで、残りは予備の時間へ':`第${sel+1}セット　${k}点 / ${ts.length}点・${p[1]}`;
+  $('dots').replaceChildren(...ts.map((_,i)=>el('i',0,i<k?'on':'')));
+  const old=plan.slice(0,sel).filter(q=>q[0]<today).flatMap(q=>q[3].filter(t=>t[1]!==F[0]).map(t=>[t[0],t[1],md(q[0])+'の分',t[3]]));
+  let late=old.filter(t=>!done.has(t[0])).sort((a,b)=>rank(a[0],p[0])-rank(b[0],p[0]));
+  const rm=view?0:RES[p[0]]||0,isT=p[0]===today;let picks=[];
+  if(rm&&isT){
+    if(!res[p[0]]?.length&&late.length){let sum=0;res[p[0]]=late.filter(t=>{const e=est(t);if(sum&&sum+e>rm)return false;sum+=e;return true}).map(t=>t[0]);put(RK,res)}
+    picks=(res[p[0]]||[]).map(i=>old.find(t=>t[0]===i)).filter(Boolean);late=late.filter(t=>!picks.includes(t));
+  }
+  const pl=picks.filter(t=>!done.has(t[0]));
+  $('res').hidden=!rm;$('rt').textContent=`予備の時間（${rm}分）`;
+  $('rn').textContent=!isT?'残りが出たらここでやる。なければ自由時間':!picks.length?'残りはなし。この時間は自由時間':pl.length?'この日の分が終わったら、これをやる':'予備の分も完了。ここからは自由時間';
+  $('rl').replaceChildren(...picks.flatMap(row));
+  pool=lite?ts.slice(0,p[2]).filter(t=>!done.has(t[0])):left.length?left:pl;
+  const rest=LMAX-light.length;
+  $('lb').hidden=view||!isT||!p[2]||(!lite&&!left.length);$('light').hidden=!lite&&rest<=0;
+  $('light').textContent=lite?'試合に戻る（全部やる）':`今日はしんどい：タイムアウト（あと${rest}回）`;
+  $('ln').textContent=!lite&&rest<=0?'タイムアウトは使い切りました。きつい時は、おうちの人と予定を組み直そう':'';
+  cur=(tm&&pool.find(t=>t[0]===tm.id))||pool.find(t=>!skipped.includes(t[0]))||pool[0];
+  $('now').hidden=!cur||view;
+  if(cur){$('nt').textContent=cur[1];$('nn').textContent=note(cur);$('first').textContent='最初の一歩：'+cur[3];const e=est(cur);$('em').textContent=e+'分';$('less').disabled=e<=5;$('more').disabled=e>=60;$('skip').hidden=pool.length<2}
+  $('list').replaceChildren(...ts.flatMap((t,i)=>lite&&i===p[2]-1?[...row(t),el('p','タイムアウト：今日はここまででOK','ok')]:row(t)));
+  $('late').hidden=!late.length;$('late1').replaceChildren(...late.slice(0,1).flatMap(row));
+  $('lm').hidden=late.length<2;$('lm').firstChild.textContent=`ほかの残り ${late.length-1}`;$('late2').replaceChildren(...late.slice(1).flatMap(row));
+  $('lt').textContent=`この日のリスト（全部で約${ts.reduce((a,x)=>a+est(x),0)}分）`;
+  $('sum').textContent=`全体 ${done.size} / ${ids.length} 完了`;
+  $('days').replaceChildren(...plan.map((q,i)=>{
+    const b=el('button'),n=q[3].filter(t=>done.has(t[0])).length;
+    b.append(el('b',md(q[0])),q[0]===today?'今日':wd(q[0]),el('br'),n===q[3].length?'完了':`${n}/${q[3].length}`);
+    b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{sel=i;skipped=[];draw();$('days').children[i].focus()};return b;
+  }));
+  const full=!view&&k===ts.length,fl=plan.filter(bloom).length;
+  lastPt=left.length===1?(plan.every((q,i)=>i===sel||bloom(q))?2:1):0;
+  $('fin').hidden=!full;$('fin').firstChild.textContent=fl===plan.length?'試合終了、勝利！':`第${sel+1}セット獲得！`;
+  $('fm').textContent=`${ts.length}つ、目安で約${ts.reduce((a,x)=>a+est(x),0)}分ぶんをやりきりました`;
+  $('fc').textContent=fl===plan.length?'全14セット獲得':`勝利まで あと${plan.length-fl}セット`;
+  $('fb').innerHTML=full?board():'';$('ob').innerHTML=full?'':board();
+  $('sum').textContent+=`・${fl} / ${plan.length}セット獲得`;
+  tick();
+}
+function tick(){
+  const on=tm&&(tm.brk||tm.id===cur?.[0])&&!view,ms=on?tm.end-Date.now():0,over=on&&ms<=0;
+  $('timer').hidden=!on;$('first').hidden=!!on;$('stop').hidden=!on;
+  $('est').hidden=!!on;$('go').hidden=on&&!over;
+  if(cur){const e=est(cur),sf=on?tm.sofar:0,n=next(cur,sf);$('go').textContent=sf>=e?`あと${n}分続ける`:sf?`次の${n}分を始める`:e>20?`まず${n}分始める`:`${n}分で始める`}
+  $('brk').hidden=!(over&&!tm.brk);$('ok').hidden=!!(on&&tm.brk);if(on)$('skip').hidden=true;
+  $('lead').textContent=on&&tm.brk?'休憩。次はこれ':lastPt?(lastPt===2?'マッチポイント！これで勝利':'セットポイント！これで決まる'):'今やるのは、これだけ';
+  if(!on)return;
+  const s=Math.max(0,Math.ceil(ms/1000));
+  $('clock').textContent=`${Math.floor(s/60)}:${pad(s%60)}`;
+  $('tbar').firstChild.style.width=Math.max(0,ms/tm.len*100)+'%';
+  const m=over?(tm.brk?'休憩おわり。':`${tm.len/6e4}分たちました。${tm.sofar<est(cur)?'ここで休んで大丈夫。':'終わっていたら「できた」を。'}`):'';
+  if($('tmsg').textContent!==m)$('tmsg').textContent=m;
+}
+// sofar = この区切りが終わった時点で使った分数。休憩では増やさない
+const used=()=>tm&&tm.id===cur[0]?tm.sofar||0:0;
+const run=(min,brk)=>{setTimer({id:cur[0],end:Date.now()+min*6e4,len:min*6e4,brk,sofar:used()+(brk?0:min)});draw()};
+$('light').onclick=()=>{const d=plan[sel][0];light=light.includes(d)?light.filter(x=>x!==d):[...light,d];put(LK,light);skipped=[];setTimer(null);draw();$('light').focus()};
+const adj=n=>{ests[cur[0]]=Math.min(60,Math.max(5,est(cur)+n));put(EK,ests);draw()};
+$('less').onclick=()=>adj(-5);$('more').onclick=()=>adj(5);
+$('go').onclick=()=>run(next(cur,used()),false);$('brk').onclick=()=>run(5,true);
+$('stop').onclick=()=>{setTimer(null);draw()};
+$('ok').onclick=()=>{mark(cur[0],true);setTimer(null);draw()};
+$('skip').onclick=()=>{skipped.push(cur[0]);if(pool.every(t=>skipped.includes(t[0])))skipped=[];draw()};
+setInterval(tick,500);
+function start(){
+  const m=location.hash.match(/^#p-([a-z0-9]*)$/);today=day(0);
+  view=!!m;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:get(KEY,[])).filter(x=>ids.includes(x)));
+  sel=plan.findIndex(p=>p[0]>=today);if(sel<0)sel=plan.length-1;
+  $('shared').hidden=!view;$('send').hidden=view;$('other').open=view;draw();
+}
+$('mine').onclick=()=>{location.hash=''};
+$('send').onclick=async()=>{
+  const url=location.href.split('#')[0]+'#p-'+[...done].join(''),text=`冬休みの試合 ${plan.filter(bloom).length}/${plan.length}セット獲得（${done.size}/${ids.length}点）`;
+  try{
+    if(navigator.share)await navigator.share({text,url});
+    else{await navigator.clipboard.writeText(text+'\n'+url);$('msg').textContent='コピーしました。LINEなどに貼って送れます。'}
+  }catch(e){if(e.name!=='AbortError')$('msg').textContent='送れませんでした。もう一度押してください。'}
+};
+addEventListener('hashchange',start);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day(0)!==today)start()});
+start();
+}
+</script>
+</body>
+</html>
