@@ -6,78 +6,100 @@
 <meta name="robots" content="noindex,nofollow">
 <title>冬休みチェック</title>
 <style>
-:root{color-scheme:light;--bg:#fafafb;--card:#fff;--ink:#2a2b33;--sub:#5d5f69;--line:#e3e4e8;--deep:#2a2b33;--soft:#f1f1f4;--track:#565865;--acc:#f57a24}
+:root{color-scheme:light;--bg:#f6f6f8;--card:#fff;--ink:#2a2b33;--sub:#5d5f69;--line:#e9eaee;--deep:#2a2b33;--soft:#eeeef2;--track:#4b4d59;--acc:#f57a24;--sh:0 1px 2px #2a2b330a,0 6px 20px #2a2b330d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hiragino Sans","Noto Sans JP",sans-serif}
-.wrap{max-width:720px;margin:auto;padding:20px 16px 48px}
-#shared{background:var(--soft);padding:12px 16px}
-#head{position:relative;padding-right:150px;min-height:104px;margin-bottom:16px}#fig{position:absolute;right:0;top:0;width:142px}h1{font-size:28px;font-weight:800;margin:0}
-#count{margin:2px 0 8px;color:var(--sub)}
-#dots{display:flex;gap:6px}
-#dots i{flex:1;max-width:64px;height:8px;border-radius:4px;background:var(--line)}#dots i.on{background:var(--acc)}
-#now{border-top:6px solid var(--acc);background:var(--deep);color:#fff;border-radius:16px;padding:22px 20px}
-#now p{margin:0}#now h2{font-size:25px;line-height:1.35;font-weight:700;margin:4px 0 6px}#lead{color:#ffa468;font-weight:700}
-#first{margin-top:12px!important;padding:10px 14px;background:#3a3b45;border-radius:8px}
-#clock{font-size:64px;font-weight:200;line-height:1.2;font-variant-numeric:tabular-nums}
-#tbar{height:12px;border-radius:6px;background:var(--track);overflow:hidden;margin:4px 0}#tbar i{display:block;height:100%;background:var(--acc)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:10px;padding:10px 18px;min-height:50px;cursor:pointer}
-.p{background:var(--acc);color:var(--deep);flex:1 1 150px}.s{background:transparent;color:#fff;border-color:#a0a2ae}
-.d{background:var(--deep);color:#fff}.o{background:var(--card);color:var(--deep);border-color:#b0b2bc}
-h3{font-size:17px;font-weight:600;margin:26px 0 4px}
-label.t{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);min-height:62px;cursor:pointer}
-label.t>span{flex:1}label.t>.min{flex:none;font-size:15px;color:var(--sub);text-decoration:none}
-#est{display:flex;align-items:center;gap:12px;margin-top:14px}#est b{font-size:22px;font-weight:600}#est button{min-height:44px;padding:6px 14px}small{display:block;color:var(--sub);font-size:14px}
-input[type=checkbox]{appearance:none;flex:none;width:32px;height:32px;border:2px solid #7d7f8b;border-radius:50%;margin:0;background:#fff;cursor:pointer}
-input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a2b33' stroke-width='3'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/20px no-repeat!important;border-color:var(--acc)!important}
-input:checked+span{color:var(--sub);text-decoration:line-through}
-.ok{margin:0;padding:8px 12px;background:var(--soft);border-radius:0 0 8px 8px;font-size:14px;color:var(--deep);font-weight:600}
-.goal{display:flex;align-items:center;gap:8px;padding:0 4px 12px 50px;font-size:14px;border-bottom:1px solid var(--line)}
-.goal input{font:inherit;font-size:16px;flex:1;min-height:44px;padding:6px 10px;border:1px solid #b0b2bc;border-radius:8px;background:#fff;color:var(--ink)}
-.has{border-bottom:0!important}
-details{margin-top:24px;border-top:1px solid var(--line)}summary{padding:14px 4px;min-height:50px;cursor:pointer;color:var(--deep);font-weight:600}
-#lb{margin-top:14px}#lb button{font-size:14px;font-weight:400;min-height:44px;padding:6px 14px}
-#res{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:24px}#res h3{margin:0}#rn{margin:2px 0;font-size:15px}
-#late details{margin:0;border:0}
-#days{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
-#days button{font-size:14px;line-height:1.35;font-weight:400;padding:6px 2px;background:var(--card);color:var(--ink);border-color:var(--line)}
-#days b{display:block;font-size:16px}#days [aria-pressed=true]{background:var(--soft);border:2px solid var(--deep)}
-#send{margin-top:24px}#msg,#sync{min-height:1.6em;color:var(--sub);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,b,button{font-feature-settings:"palt"}
+/* 骨組み：上の帯は固定、日ごとの面を横にめくる */
+.paged{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;width:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+#shared{flex:none;display:flex;align-items:center;min-height:42px;padding:4px 20px;font-size:13px;color:var(--sub)}#shared b{color:var(--ink);margin-right:4px}
+#live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px}
+#back{margin-left:auto;min-height:36px;padding:2px 16px;font-size:14px;border-radius:18px}
+.wrap>#back{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;min-height:46px;padding:6px 26px;border-radius:23px;border-color:transparent;box-shadow:0 6px 24px #2a2b3333}
+#pager{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}#pager::-webkit-scrollbar,#days::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;padding:22px 20px 96px}
+/* 日付の帯 */
+#days{flex:none;position:relative;display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:12px 14px 4px}
+#days button{flex:1 0 52px;display:grid;justify-items:center;gap:3px;padding:2px 0 6px;min-height:0;border:0;border-radius:12px;background:none;color:var(--sub);font-size:12px;font-weight:500;line-height:1.4}
+#days b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-size:17px;font-weight:600;color:var(--ink)}#days .m{font-size:14px}
+#days .full b{background:var(--acc)}#days [aria-pressed=true]{color:var(--ink);font-weight:700}#days [aria-pressed=true] b{background:var(--deep);color:#fff}#days .full[aria-pressed=true] b{background:var(--acc);color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--deep)}
+/* 冬休み全体 */
+#all{flex:none;display:flex;align-items:center;gap:12px;padding:8px 20px 10px}#abar{position:relative;flex:1;height:4px;border-radius:2px;background:#dcdde3}#abar i{display:block;height:100%;border-radius:inherit;background:var(--acc);transition:width .5s}#ap{font-size:12px;white-space:nowrap}
+#abar u{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+#pace{flex:0 0 100%;margin:0;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.4;color:var(--sub)}#pl{flex:none;font-size:13px;padding:3px 12px;border-radius:13px;background:#23774a;color:#fff}
+.warn #pl,.watch .warn #abar i{background:#f0b429;color:var(--ink)}.bad #pl,.watch .bad #abar i{background:#c0392f}
+/* 見出し */
+#head{position:relative;padding-right:140px;min-height:92px;margin-bottom:20px}#fig{position:absolute;right:0;top:-6px;width:128px}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0}
+#count{margin:4px 0 12px;color:var(--sub);font-size:15px}
+#dots{display:flex;gap:5px}#dots i{flex:1;max-width:44px;height:4px;border-radius:2px;background:#dcdde3}#dots i.on{background:var(--acc)}
+h3{font-size:14px;font-weight:600;color:var(--sub);margin:26px 0 8px 4px}
+small{display:block;color:var(--sub);font-size:13px;line-height:1.5}
+/* 今やるカード */
+#now{background:var(--deep);color:#fff;border-radius:24px;padding:26px 24px 24px;box-shadow:0 12px 32px #2a2b332e}
+#now p{margin:0;color:#d5d6de}#now h2{font-size:25px;line-height:1.4;font-weight:700;margin:6px 0}#now #lead{color:#ffa468;font-size:14px;font-weight:600}
+#now #first{margin-top:16px;padding-top:14px;border-top:1px solid #454753;color:#fff;font-size:15px}
+#est{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;color:#d5d6de}#est b{font-size:20px;font-weight:600;color:#fff;min-width:56px;text-align:center}#est button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:14px}
+#now #clock{font-size:72px;font-weight:200;line-height:1.2;color:#fff}
+#tbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:8px 0}#tbar i{display:block;height:100%;background:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:14px;padding:10px 18px;min-height:52px;cursor:pointer}
+.p{background:var(--acc);color:var(--deep);flex:1 1 130px}#ok{background:#fff}.s{background:#ffffff14;color:#fff}
+.d{background:var(--deep);color:#fff}.o{background:var(--card);color:var(--deep);border-color:#d3d5dc}
+/* リスト */
+#list .box,#rl,#late1,#late2,#aml{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+label.t{display:flex;gap:14px;align-items:center;padding:13px 18px;min-height:64px;cursor:pointer;line-height:1.45}
+label.t+label.t,.goal+label.t,.ok+label.t{box-shadow:inset 0 1px var(--line)}
+label.t>span{flex:1}label.t>.min{flex:none;font-size:13px;color:var(--sub);text-decoration:none}
+input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;border:1.5px solid #8b8d99;border-radius:50%;margin:0;background:#fff;cursor:pointer}
+input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a2b33' stroke-width='3.4'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/14px no-repeat!important;border-color:var(--acc)!important}
+input:checked+span{color:var(--sub);text-decoration:line-through;text-decoration-color:#a9abb5}
+.ok{margin:0;padding:9px 18px;background:var(--soft);font-size:14px;font-weight:600}
+.goal{display:flex;align-items:center;gap:10px;padding:0 18px 14px 54px;font-size:13px;color:var(--sub)}
+.goal input{font:inherit;font-size:16px;flex:1;min-height:44px;padding:6px 14px;border:1px solid transparent;border-radius:12px;background:var(--bg);color:var(--ink)}
+#list h4{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 4px 8px;font-size:16px;font-weight:700}#list h4:first-child{margin-top:0}#list h4 small{flex:none;font-weight:400}
+#aml{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#aml label.t{font-weight:600;min-height:58px}#aml label.t+label.t{box-shadow:inset 1px 0 var(--line)}
+#aml .off{margin:0;padding:8px 18px;display:flex;flex-direction:column;justify-content:center;color:var(--sub);line-height:1.45}#aml .off+label.t{box-shadow:inset 1px 0 var(--line)}#aml small{font-weight:400}
+#am{margin-bottom:20px}#am h3{margin-top:0}
+#lb{margin-top:16px}#lb button{font-size:14px;font-weight:500;min-height:44px;padding:6px 16px}
+#rn{margin:-4px 0 10px 4px;font-size:14px;color:var(--sub)}#late>small{margin:-4px 0 10px 4px}
+details{margin-top:24px}summary{padding:12px 4px;min-height:48px;cursor:pointer;font-size:14px;font-weight:600;color:var(--sub)}#late details{margin:0}
+#send{margin-top:12px;font-size:15px}#msg,#sync{min-height:1.6em;color:var(--sub);font-size:13px}
 :focus-visible{outline:3px solid #1769aa;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:var(--deep);color:#fff;border-radius:6px;border-bottom:8px solid var(--acc);padding:22px 34px;text-align:center;box-shadow:0 10px 40px #0006;opacity:0;min-width:230px}
+/* お祝い */
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:var(--deep);color:#fff;border-radius:24px;padding:24px 36px 28px;text-align:center;box-shadow:0 20px 60px #2a2b3359;opacity:0;min-width:250px}
 #toast svg{width:220px;height:104px;display:block;margin:0 auto 6px}#toast b{display:block;white-space:pre;font-size:30px;line-height:1.3;font-weight:800;color:var(--acc);transform:skewX(-8deg)}#toast span{color:#e3e4e8;font-size:15px}
 #burst{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}#burst i{position:absolute;width:9px;height:14px;border-radius:2px}
-#fin{background:var(--soft);border-radius:16px;padding:22px 20px;text-align:center;margin-bottom:16px}#fin h2{font-size:25px;font-weight:600;margin:0}#fin p{margin:4px 0}
-.sets{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:14px auto}.sets span{display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 0 7px}.sets small{font-size:13px}.sets .won{background:var(--deep);border-color:var(--deep)}.sets .won small{color:#fff}.sets svg,.sets i{width:26px;height:26px}.sets i{border:2px dashed #c8c9d1;border-radius:50%}
+#fin{background:var(--card);box-shadow:var(--sh);border-radius:24px;padding:26px 22px;text-align:center}#fin h2{font-size:25px;font-weight:700;margin:0}#fin p{margin:4px 0;font-size:15px;color:var(--sub)}
+.sets{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 4px;max-width:400px;margin:18px auto}.sets span{display:grid;justify-items:center;gap:4px}.sets small{font-size:12px}.sets .won small{color:var(--ink);font-weight:700}.sets svg,.sets i{width:32px;height:32px}.sets i{border-radius:50%;background:#e4e5ea}
 /* 見るだけの画面（スマホ向け） */
-#sum2{display:none}
-.watch #shared{padding:8px 16px;font-size:14px}.watch .wrap{max-width:560px;padding:14px 16px 32px}
-.watch .cols{display:block}.watch #head{padding-right:96px;min-height:66px;margin-bottom:10px}.watch #fig{width:88px}.watch h1{font-size:23px}.watch #count{font-size:14px;margin:0 0 6px}
-.watch #sum2{display:block;background:var(--deep);color:#fff;border-top:6px solid var(--acc);border-radius:14px;padding:14px 18px}
-#sum2 p{margin:0}#w1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#w1 b{font-size:46px;line-height:1.15;font-weight:800;color:#ffa468}#w1 b small{display:inline;font-size:20px;color:#fff;font-weight:600}#w1 span{font-size:17px;font-weight:600}
-#w2{margin-top:6px!important;font-size:16px}#w3{font-size:14px;color:#e3e4e8}
-.watch h3{font-size:15px;margin:18px 0 0}.watch label.t{min-height:46px;padding:8px 0;gap:10px;font-size:16px;line-height:1.4;cursor:default}.watch label.t small{font-size:13px}.watch label.t>.min{font-size:13px}
-.watch input[type=checkbox]{width:24px;height:24px;cursor:default}.watch input:checked{background-size:16px!important}.watch input:checked+span small{display:none}
-.paged{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-.paged .wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0}.watch #other,.watch #send,.watch #msg,.watch #sync{display:none}
-#pager{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}#pager::-webkit-scrollbar{display:none}
-.pane{flex:0 0 100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 16px 84px}.watch .pane{padding:14px 16px 40px}
-.wrap>#back{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;min-height:46px;padding:6px 26px;border-radius:23px;box-shadow:0 4px 16px #0003}
-.paged #shared{flex:none;display:flex;align-items:center;min-height:44px;padding:4px 16px}#back{margin-left:auto;min-height:36px;padding:2px 14px;font-size:14px}
-.paged #days{flex:none;position:relative;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}.paged #days::-webkit-scrollbar{display:none}
-.paged #days button{flex:0 0 58px;font-size:12px;padding:5px 0;border-radius:10px;border-width:2px}.paged #days b{font-size:15px}.paged #days .full{background:var(--acc);border-color:var(--acc)}.paged #days [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}.paged #days .full[aria-pressed=true]{border-color:var(--acc)}
+#sum2{display:none}.watch #other,.watch #send,.watch #msg,.watch #sync{display:none}
+.watch .wrap{max-width:560px}.watch .pane{padding:18px 16px 40px}.watch .cols{display:block}
+.watch #shared{padding:4px 16px;min-height:52px}.watch #days{padding:4px 10px}.watch #all{flex-wrap:wrap;gap:8px 12px;padding:8px 16px 10px}.watch #abar{height:6px;border-radius:3px}.watch #abar i{background:#23774a}
+.watch #head{padding-right:100px;min-height:64px;margin-bottom:14px}.watch #fig{width:88px;top:-2px}.watch h1{font-size:25px}.watch #count{font-size:13px;margin:2px 0 10px}
+.watch #sum2{display:block;background:var(--deep);color:#fff;border-radius:20px;padding:16px 20px 18px;box-shadow:0 10px 28px #2a2b3329}
+#sum2 p{margin:0}#w1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#w1 b{font-size:48px;line-height:1.15;font-weight:700;color:#ffa468}#w1 b small{display:inline;font-size:18px;color:#fff;font-weight:500}#w1 span{font-size:15px;font-weight:600}
+#sum2 #w2{margin:8px 0 4px;font-size:15px}#w3{font-size:13px;color:#d5d6de}
+.watch h3{font-size:13px;margin:20px 0 8px 4px}.watch label.t{min-height:50px;padding:10px 14px;gap:12px;font-size:15px;cursor:default}.watch label.t small,.watch label.t>.min{font-size:12px}
+.watch #am{margin:0}.watch #am h3{margin-top:20px}.watch #aml .off{padding:8px 14px;font-size:15px}.watch #aml small{font-size:12px}.watch #aml label.t{padding:8px 12px;gap:10px;white-space:nowrap}
+.watch input[type=checkbox]{width:18px;height:18px;cursor:default}.watch input:checked{background-size:12px!important}.watch input:checked+span small{display:none}
+/* 3つあって幅がせまい時は、1つ目を上の段に */
+.watch #aml{grid-auto-flow:row;grid-template-columns:1fr 1fr}.watch #aml>:first-child:nth-last-child(3){grid-column:1/-1}.watch #aml>:first-child:nth-last-child(3)~*{border-top:1px solid var(--line)}.watch #aml>:nth-child(2):nth-last-child(2){box-shadow:none!important}
 [hidden]{display:none!important}
-@media(min-width:1000px){.wrap{max-width:1120px;padding:32px 36px 48px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}#now{padding:30px 28px}.cols h3:first-child{margin-top:0}}
+@media(min-width:1000px){.wrap{max-width:1120px}.pane{padding:26px 32px 96px}#days{padding:14px 24px 4px}#all{padding:8px 32px 10px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}#now{padding:32px 30px 30px}.cols h3:first-child{margin-top:0}}
 </style>
 </head>
 <body class="paged">
 <div id="shared" hidden><b id="live">送られてきた進捗</b>（見るだけ） <button class="o" id="back" hidden>今日へ</button><button class="o" id="mine">自分のチェック表を開く</button></div>
 <div class="wrap">
 <div id="days"></div>
+<div id="all"><p id="pace" hidden><b id="pl"></b><span id="pt"></span></p><div id="abar" role="img"><i></i><u hidden></u></div><small id="ap"></small></div>
 <div id="page">
 <header id="head"><svg id="fig" viewBox="0 0 160 112" aria-hidden="true"><g stroke="#f57a24" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M4 40h22M0 54h18M8 98h16"/></g><g stroke="#868894" stroke-width="2" fill="none"><path d="M138 44V110" stroke-width="4"/><path d="M138 48h22M138 58h22M138 68h22M138 78h22M147 48v30M156 48v30"/></g><g fill="none" stroke="#2a2b33" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M64 47L54 71" stroke-width="14"/><path d="M66 45L80 34 90 17M62 46L78 53 87 43"/><path d="M53 74L38 83 24 73M55 75L50 93 35 102"/></g><circle cx="69" cy="29" r="8.5" fill="#2a2b33"/><g transform="translate(107 13)"><circle r="11" fill="#fff" stroke="#2a2b33" stroke-width="2"/><path d="M0 0Q1.5-7 8.6-6.8A11 11 0 0 1 10.2 4.1Q6 7 0 0" fill="#f57a24"/><g fill="none" stroke="#2a2b33" stroke-width="1.5"><path transform="rotate(0)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(120)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(240)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/></g></g></svg><h1 id="title"></h1><p id="count" aria-live="polite"></p><div id="dots" aria-hidden="true"></div></header>
 <section id="sum2" aria-live="polite"><p id="w1"></p><p id="w2"></p><p id="w3"></p></section>
+<section id="am"><h3>朝練（毎朝やること）</h3><div id="aml"></div></section>
 <div class="cols"><div>
 <section id="fin" hidden><h2>今日の分、完了</h2><p id="fm"></p><div id="fb"></div><p id="fc"></p></section>
 <section id="now">
@@ -100,47 +122,64 @@ button:disabled{opacity:.4;cursor:default}
 <script>
 {
 // id は保存データの鍵なので変えない。[id, やること, 補足, 最初の一歩]
-const F=['しおり：前の日の振り返りを書く','2〜3行でOK。「今日」と「今日までの合計」の欄も','しおりとペンを出す'];
 const SCI='理科プリントを机に出す',ENG='英語プリントを机に出す',KAN='漢字の学習2を開く',ART='美術のプリントを出す';
 // 日付, ひとこと, ここまでで十分の個数(0=線なし), やること
 const plan=[
-['2026-12-26','朝マックの日',3,[['a6','しおり：冬休みの目標を書く','P3。生活・学習・家の手伝いに1つずつ','しおりのP3を開く'],['a1','しおり：活動計画を書く','','しおりとペンを出す'],['a2','理科プリント：ワークP48〜49の範囲','休み明けに同じ問題のテスト（98点満点）',SCI],['a3','英語プリント（比較級・最上級）1回目','1月上旬にテスト（100点）',ENG],['a4','漢字の学習 P30〜31','小テスト14の範囲。最初の授業でテスト',KAN]]],
-['2026-12-27','午前中。確認を先に',4,[['b0',...F],['i2','地理ノートを確認','プリント39〜52が書いて貼ってあるか。足りない分をやり終えたらチェック','地理ノートを開く'],['b4','クロッキー帳を確認','ハンコの持ち手と印面の絵、題名、プリント③が貼ってあるか。足りない分をやり終えたらチェック','クロッキー帳を探す'],['b5','終わった宿題がそろっているか確認','社会プリント・社会科見学・My Word of 2026。1か所にまとめる','3つを机に出す'],['b1','理科プリント：ワークP62〜63の範囲と化学反応式','',SCI],['b2','英語プリント（比較級・最上級）2回目','',ENG],['b3','漢字の学習 P32〜33','小テスト15の範囲',KAN]]],
-['2026-12-28','午後',2,[['c0',...F],['c1','漢字の学習 P34〜35','小テスト16の範囲',KAN],['c2','理科：P48〜49・P62〜63のまちがい直し','まちがえた問題だけ',SCI],['a5','美術ポスター：紹介する美術館・博物館を1つ決める','行かなくてもOK。ネットで調べて作れる',ART],['f3','美術ポスター：7つの項目を調べてメモする','名前／キャッチコピー／ある区と最寄り駅／特色と主な展示／注目した作品／感じた魅力と理由／参考サイト名',ART]]],
-['2026-12-29','午前だけ',0,[['d0',...F],['d1','漢字の学習 P36〜37','小テスト17の範囲。これで1周',KAN],['d2','勉強道具をバッグに入れる','しおり・理科・英語・漢字（小テスト14〜17も）・書き初めの道具と別紙','バッグを机の横に置く']]],
-['2026-12-30','朝ごはんのあと',2,[['e0',...F],['e1','理科：化学反応式を見ないで書く','','白い紙を1枚出す'],['e2','英語プリントのまちがい直し','まちがえた問題だけ',ENG],['e3','漢字の学習 P54〜57','走れメロスの語句',KAN]]],
-['2026-12-31','朝ごはんのあと',2,[['f0',...F],['c3','書き初めを1枚清書する','1/8提出。今日で終わらせる','道具を机に並べる'],['f1','漢字の学習 P58〜61','走れメロスの語句',KAN]]],
-['2027-01-01','ほぼお休み',0,[['g0',...F],['g1','お雑煮を調査する','写真を撮る・家族に具や味を聞く','お雑煮の写真を1枚撮る']]],
-['2027-01-02','午前中',2,[['h0',...F],['h1','お雑煮のカードをオクリンクプラスで提出','しめ切りは1/8の朝8時','オクリンクプラスを開く'],['h2','英語プリントをテストのつもりで解く','',ENG],['f2','理科：P48〜49の範囲をテストのつもりで解く','まちがいに印をつける',SCI],['h3','漢字の小テスト14・15を解く','答えはノートに書く。まちがえた字に印','小テスト14を机に出す']]],
-['2027-01-03','仕上げの日',2,[['i0',...F],['i1','美術ポスター：A4の紙に下書きして文字を書く','縦向き・片面・手書き。メモを見て自分の言葉で',ART],['i3','しおり：一番の思い出を1つ決める','何があった・どう思った・なぜ、をひとことずつメモ','カメラロールの写真を見る']]],
-['2027-01-04','午前だけ',2,[['j0',...F],['j1','漢字の小テスト16・17を解く','答えはノートに書く。まちがえた字に印','小テスト16を机に出す'],['j2','美術ポスター：絵と色で仕上げる','写真を貼ってもOK。最後に7項目と組・番号・氏名をチェック',ART],['j3','数学：基本の文章題を1問','式を立てるところまででOK','解く1問に丸をつける']]],
-['2027-01-05','午前だけ',2,[['k0',...F],['k1','理科リハーサル：P48〜49・P62〜63・化学反応式','全部解いて丸つけ',SCI],['k3','しおり：一番の思い出を書く','P7。1/3のメモを見ながら14行くらい','しおりのP7を開く'],['k2','数学：基本の文章題を1問','','解く1問に丸をつける']]],
-['2027-01-06','部活のあと、お昼を食べたらすぐ',3,[['l0',...F],['l1','英語プリントのリハーサル','全部解いて丸つけ',ENG],['l2','漢字リハーサル：小テスト14〜17','印をつけた字をもう一度書く','小テスト14〜17を机に出す'],['l4','しおり：3学期の抱負を書く','P7。5行くらい。書いたらおうちの人に渡して、保護者の欄をお願いする','しおりのP7を開く'],['l3','理科：まちがえた問題だけ','',SCI]]],
-['2027-01-07','部活の前に、持ち物の準備と予備',0,[['m0',...F],['m2','提出物をカバンに入れる','しおり・社会科見学・書き初め・社会プリント・地理ノート・美術ポスター','カバンを机の横に置く'],['m3','クロッキー帳と My Word of 2026 を用意','クロッキー帳は最初の美術、英語は1/12','クロッキー帳を探す'],['m4','持ち物チェック','通知表・上履き・体育館履き・朝読書の本・しおり。標準服も出しておく','通知表を探す']]],
-['2027-01-08','始業式。標準服で登校',0,[['n0',...F],['n1','提出物を全部出す','','カバンの中を見る']]]
+['2026-12-26','朝マックと試合の日',2,[['p0','一次関数 P78〜79','わからない問題は印をつけて、先に進んでOK','P78を開いて、まだの問題に印をつける'],['p1','一次関数 P80〜81','わからない問題は印をつけて、先に進んでOK','P80を開く'],['p2','一次関数 P82〜83','わからない問題は印をつけて、先に進んでOK','P82を開く'],['p3','一次関数 P84〜85','わからない問題は印をつけて、先に進んでOK','P84を開く']]],
+['2026-12-27','クリスマス会の日',3,[['i2','地理ノートを確認','プリント39〜52が書いて貼ってあるか。足りない分をやり終えたらチェック','地理ノートを開く'],['b4','クロッキー帳を確認','ハンコの持ち手と印面の絵、題名、プリント③が貼ってあるか。足りない分をやり終えたらチェック','クロッキー帳を探す'],['b5','終わった宿題がそろっているか確認','社会プリント・社会科見学・My Word of 2026。1か所にまとめる','3つを机に出す'],['a6','しおり：冬休みの目標を書く','P3。生活・学習・家の手伝いに1つずつ','しおりのP3を開く'],['a1','しおり：活動計画を書く','','しおりとペンを出す'],['p4','一次関数 P86〜87','わからない問題は印をつけて、先に進んでOK','P86を開く'],['p5','一次関数 P88〜89','わからない問題は印をつけて、先に進んでOK','P88を開く'],['p6','一次関数 P90〜91','わからない問題は印をつけて、先に進んでOK','P90を開く']]],
+['2026-12-28','数学の仕上げ',2,[['q0','二次関数 問題18〜21','18の(1)は、直線の傾きまで出せてる。その続きから','P15を開く'],['q1','二次関数 問題22〜26','わからない問題は印をつけて、先に進んでOK','問題22に丸をつける'],['q2','二次関数 問題27〜31','わからない問題は印をつけて、先に進んでOK','問題27に丸をつける'],['q3','二次関数 問題32〜35','わからない問題は印をつけて、先に進んでOK','問題32に丸をつける']]],
+['2026-12-29','移動の日',3,[['a4','漢字の学習 P30〜31','小テスト14の範囲。最初の授業でテスト',KAN],['b3','漢字の学習 P32〜33','小テスト15の範囲',KAN],['d2','勉強道具をバッグに入れる','しおり・理科・英語・漢字（小テスト14〜17も）・美術のプリント・書き初めの道具と別紙。漢字・英語は手持ちのかばんへ','バッグを机の横に置く'],['c1','漢字の学習 P34〜35','小テスト16の範囲',KAN],['a3','英語：比較級・最上級 1〜17番','答えを見て覚えてから、かくして書く',ENG]]],
+['2026-12-30','ゆっくりペースの日',1,[['a2','理科プリント P1〜2（45問）','終わったら、うしろの答えで丸つけ',SCI],['b2','英語：比較級・最上級 18〜33番','bad・good・little・many・muchは形が大きく変わる',ENG],['e1','理科プリント P5：化学反応式12個','答えを見て1回、見ないで1回',SCI]]],
+['2026-12-31','ゆっくりペースの日',1,[['c3','書き初めを1枚清書する','1/8提出。今日で終わらせる','道具を机に並べる'],['a5','美術ポスター：紹介する美術館・博物館を1つ決める','行かなくてもOK。ネットで調べて作れる',ART],['f3','美術ポスター：7つの項目を調べてメモする','名前／キャッチコピー／ある区と最寄り駅／特色と主な展示／注目した作品／感じた魅力と理由／参考サイト名',ART]]],
+['2027-01-01','お雑煮と移動の日',2,[['g1','お雑煮を調査する','写真を撮る・家族に具や味を聞く','お雑煮の写真を1枚撮る'],['h1','お雑煮のカードをオクリンクプラスで提出','しめ切りは1/8の朝8時','オクリンクプラスを開く'],['e2','英語：まちがえた単語をもう1回','印をつけた単語だけ',ENG],['d1','漢字の学習 P36〜37','小テスト17の範囲。これで1周',KAN],['h3','漢字の小テスト14・15を解く','答えはノートに書く。まちがえた字に印','小テスト14を机に出す']]],
+['2027-01-02','ゆっくりペースの日',1,[['b1','理科プリント P3〜4（41問）','終わったら、うしろの答えで丸つけ',SCI],['k3','しおり：一番の思い出を書く','P7。14行くらい。写真を見て1つ決めたら、そのまま書く','カメラロールの写真を見る'],['j1','漢字の小テスト16・17を解く','答えはノートに書く。まちがえた字に印','小テスト16を机に出す']]],
+['2027-01-03','仕上げの日',1,[['c2','理科：まちがえた問題をもう1回','P1〜5の、印をつけた問題だけ',SCI],['e3','漢字の学習 P54〜55','走れメロス 1つ目の見開き',KAN],['r0','漢字の学習 P56〜57','走れメロス 2つ目の見開き',KAN]]],
+['2027-01-04','夕方から塾',1,[['i1','美術ポスター：A4の紙に下書きして文字を書く','縦向き・片面・手書き。メモを見て自分の言葉で',ART],['f1','漢字の学習 P58〜59','',KAN]]],
+['2027-01-05','夕方から塾',1,[['j2','美術ポスター：絵と色で仕上げる','写真を貼ってもOK。最後に7項目と組・番号・氏名をチェック',ART],['r1','漢字の学習 P60〜61','これで全部おわり',KAN]]],
+['2027-01-06','午前は部活',2,[['l1','英語リハーサル：33語ぜんぶ','100点満点。終わったら丸つけ',ENG],['l2','漢字リハーサル：小テスト14〜17','印をつけた字をもう一度書く','小テスト14〜17を机に出す'],['k1','理科リハーサル：98問をテストのつもりで','テストは同じ問題で98点満点。終わったら丸つけ',SCI],['l4','しおり：3学期の抱負を書く','P7。5行くらい。書いたらおうちの人に渡して、保護者の欄をお願いする','しおりのP7を開く']]],
+['2027-01-07','午後は部活',0,[['m2','提出物をカバンに入れる','しおり・社会科見学・書き初め・社会プリント・地理ノート・美術ポスター','カバンを机の横に置く'],['m3','クロッキー帳と My Word of 2026 を用意','クロッキー帳は最初の美術、英語は1/12','クロッキー帳を探す'],['m4','持ち物チェック','通知表・上履き・体育館履き・朝読書の本・しおり。標準服も出しておく','通知表を探す']]],
+['2027-01-08','始業式。標準服で登校',0,[['n1','提出物を全部出す','','カバンの中を見る']]]
 ];
 // 目安（分）。書いていないものは15分、振り返りは5分。20分をこえるものは15分ずつに区切る
-const EST={a5:10,b4:10,b5:5,i3:5,k3:20,l4:10,m4:10,c3:45,d2:10,e1:10,f3:30,h1:10,i1:45,i2:10,j2:30,k1:30,l3:10,m2:10,m3:5,n1:5},ROUND=15;
+const EST={a4:25,b3:25,c1:25,d1:25,e3:25,r0:25,f1:25,r1:25,a2:25,b1:25,e2:10,p0:30,p1:25,p2:25,p3:25,p4:25,p5:25,p6:25,q0:30,q1:30,q2:30,q3:25,a5:10,b4:10,b5:5,k3:25,l4:10,m4:10,c3:45,d2:10,e1:15,f3:30,h1:10,i1:45,i2:10,j2:30,k1:30,l3:10,m2:10,m3:5,n1:5},ROUND=15;
 // 予備の時間（分）。残りがなければ自由時間
-const RES={'2026-12-29':30,'2027-01-04':30,'2027-01-05':45,'2027-01-06':15,'2027-01-07':60};
-// 残りを出す順：テストがあるもの→そのほか→数学。前日の1/7だけは1/8提出のものが先
-const TEST='a2 a3 a4 b1 b2 b3 c1 c2 d1 e1 e2 f2 h2 h3 j1 k1 l1 l2 l3'.split(' '),DUE='a6 a1 b5 i3 k3 l4 c3 f3 g1 h1 i1 i2 j2'.split(' '),LAST=['j3','k2'];
+const RES={'2027-01-04':15,'2027-01-05':15,'2027-01-07':60};
+// 残りを出す順：テストがあるもの→そのほか→数学（12/28までは数学が先）。前日の1/7だけは1/8提出のものが先
+const TEST='r0 r1 f1 e3 a2 a3 a4 b1 b2 b3 c1 c2 d1 e1 e2 f2 h2 h3 j1 k1 l1 l2 l3'.split(' '),DUE='a6 a1 b5 k3 l4 c3 f3 g1 h1 i1 i2 j2'.split(' ');
 const CHK=['i2','b4','b5']; // 早めに終わらせる確認
-const rank=(id,d)=>d<='2026-12-29'&&CHK.includes(id)?0:d==='2027-01-07'&&DUE.includes(id)?0:TEST.includes(id)?1:LAST.includes(id)?3:2;
-const GOAL=['a3','b2']; // 枚数を自分で書く課題
+const rank=(id,d)=>/[pq]/.test(id)?(d<='2026-12-28'?0:3):d<='2026-12-29'&&CHK.includes(id)?0:d==='2027-01-07'&&DUE.includes(id)?0:TEST.includes(id)?1:2;
+// 毎朝やること（朝練）。id は日の文字＋0・8・9。振り返りは2日目から。点数とセットには入れず、翌日に残さない
+const SLOT={ // いつやるか（ざっくり）：[ひとこと, 上から何個]
+'2026-12-26':[['朝マックで',4]],
+'2026-12-27':[['お昼まで',5],['クリスマス会のあと',3]],
+'2026-12-28':[['お昼を食べたら、塾までに',4]],
+'2026-12-29':[['出発までに',3],['移動中に',2]],
+'2026-12-30':[['朝ごはんのあと',1],['夕ごはんまでに',2]],
+'2026-12-31':[['朝ごはんのあと',1],['お昼を食べたら',2]],
+'2027-01-01':[['お雑煮のあと',2],['移動中に',3]],
+'2027-01-02':[['朝ごはんのあと',1],['お昼を食べたら',2]],
+'2027-01-03':[['お昼まで',1],['お昼を食べたら',2]],
+'2027-01-04':[['お昼まで',1],['塾までに',1]],
+'2027-01-05':[['お昼まで',1],['塾までに',1]],
+'2027-01-06':[['部活のあと、お昼を食べたら',2],['ひと休みして、塾までに',2]],
+'2027-01-07':[['部活までに',3]],
+'2027-01-08':[['学校で',1]]};
+const slotOf=(d,i)=>{let n=0;return (SLOT[d]||[]).find(x=>i<(n+=x[1]))?.[0]||''};
+const AM=[['0','前の日の振り返り','しおりに2〜3行と合計'],['8','Native Camp'],['9','mikan']],DAY='abcdefghijklmn',OFF=['a8'],AMN={a9:'移動時間に'},amOf=i=>AM.filter(t=>i||t[0]!=='0'),isAm=id=>DAY.includes(id[0])&&/[089]/.test(id[1]),amIds=i=>amOf(i).map(t=>DAY[i]+t[0]).filter(x=>!OFF.includes(x)); // OFF=免除の日、AMN=ひとこと
+const GOAL=[]; // 枚数を自分で書く課題
 const P=document.getElementById('page'),$=i=>P.querySelector('#'+i)||document.getElementById(i),KEY='fuyu2026',TK='fuyu2026-timer',GK='fuyu2026-goal',EK='fuyu2026-est',RK='fuyu2026-reserve',LK='fuyu2026-light',LMAX=2; // しんどい日は冬休み中2回まで
-const ids=plan.flatMap(p=>p[3].map(t=>t[0])),pad=n=>String(n).padStart(2,'0');
+const ids=plan.flatMap(p=>p[3].map(t=>t[0])),every=[...ids,...plan.flatMap((_,i)=>amIds(i))],pts=()=>ids.filter(i=>done.has(i)).length,pad=n=>String(n).padStart(2,'0');
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const get=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{$('msg').textContent='この画面では保存できません。SafariかChromeで開いてください。'}};
 const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,wd=d=>'日月火水木金土'[new Date(d+'T12:00').getDay()];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 let done,view,sel,today,cur,skipped=[],tm=get(TK,null),lastPt=0,goals=get(GK,{}),ests=get(EK,{}),res=get(RK,{}),pool=[],light=get(LK,[]);
-const est=t=>ests[t[0]]||EST[t[0]]||(t[1]===F[0]?5:15);
+const est=t=>ests[t[0]]||EST[t[0]]||15;
 const next=(t,sofar)=>{const e=est(t),l=e-sofar;return l<=0?5:e<=20?l:Math.min(ROUND,l)};
 const mark=(id,on)=>{on?done.add(id):done.delete(id);put(KEY,[...done]);if(room){queue[id]=on;put(QK,queue);flush()}if(on)cheer(id)};
 // 1日=1セット、課題1つ=1点。前の日の振り返りだけは、あとから問わない。相手の得点は出さない
-const bloom=q=>q[3].every(t=>done.has(t[0])||(t[1]===F[0]&&q[0]<today));
+const bloom=q=>q[3].every(t=>done.has(t[0]));
 const BALL='<circle r="11" fill="#fff" stroke="#2a2b33" stroke-width="2"/><path d="M0 0Q1.5-7 8.6-6.8A11 11 0 0 1 10.2 4.1Q6 7 0 0" fill="#f57a24"/><g fill="none" stroke="#2a2b33" stroke-width="1.5"><path transform="rotate(0)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(120)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(240)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/></g>';
 const board=()=>`<div class="sets" role="img" aria-label="${plan.length}セット中${plan.filter(bloom).length}セット獲得">${plan.map((q,i)=>`<span class="${bloom(q)?'won':''}"><small>${i+1}</small>${bloom(q)?`<svg viewBox="-13 -13 26 26">${BALL}</svg>`:'<i></i>'}</span>`).join('')}</div>`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -154,9 +193,9 @@ function confetti(n){
 }
 const CALL=['よっしゃー！','ナイスキー！'];
 function cheer(id){
-  const i=plan.findIndex(q=>q[3].some(t=>t[0]===id)),q=plan[i],k=q[3].filter(t=>done.has(t[0])).length,n=q[3].length-k,set=bloom(q),win=plan.every(bloom),late=q[0]<today;
-  const a=win?'よっしゃー！勝利！':late?'ナイスレシーブ！':set?'よっしゃー！\nセット獲得！':k===1?'サービスエース！':CALL[done.size%CALL.length];
-  const b=win?'全14セット獲得。本当におつかれさま':late?(set?`落とさず拾って、第${i+1}セットも獲得`:'残りを拾って ＋1点'):set?`第${i+1}セットを取りました`:n===1?'＋1点。あと1点！':k===1?'＋1点。始めるのが一番大変':`＋1点。このセットあと${n}点`;
+  const am=isAm(id),i=am?DAY.indexOf(id[0]):plan.findIndex(q=>q[3].some(t=>t[0]===id)),q=plan[i],k=q[3].filter(t=>done.has(t[0])).length,n=q[3].length-k,set=am?amIds(i).every(x=>done.has(x)):bloom(q),win=!am&&plan.every(bloom),late=!am&&q[0]<today;
+  const a=am?(set?'よっしゃー！\n朝練コンプリート！':'ナイス朝練！'):win?'よっしゃー！勝利！':late?'ナイスレシーブ！':set?'よっしゃー！\nセット獲得！':k===1?'サービスエース！':CALL[done.size%CALL.length];
+  const b=am?(set?'いい一日のスタート':`あと${amIds(i).filter(x=>!done.has(x)).length}つで朝練コンプリート`):win?'全14セット獲得。本当におつかれさま':late?(set?`落とさず拾って、第${i+1}セットも獲得`:'残りを拾って ＋1点'):set?`第${i+1}セットを取りました`:n===1?'＋1点。あと1点！':k===1?'＋1点。始めるのが一番大変':`＋1点。このセットあと${n}点`;
   const T=$('toast');
   T.innerHTML=`<svg viewBox="0 0 220 104" aria-hidden="true"><path d="M8 98h204" stroke="#868894" stroke-width="3" stroke-linecap="round"/><path d="M110 98V40M104 42h12M104 50h12M104 58h12M104 66h12" stroke="#c5c7d0" stroke-width="2.5"/><g id="ball" transform="translate(178 86)">${BALL}</g></svg>`;
   T.append(el('b',a),el('span',b));T.getAnimations().forEach(x=>x.cancel());
@@ -183,8 +222,9 @@ function draw(){
   const p=plan[sel],ts=p[3],k=ts.filter(t=>done.has(t[0])).length,left=ts.filter(t=>!done.has(t[0])),lite=!view&&!!p[2]&&light.includes(p[0]);
   $('title').textContent=`${p[0]===today?'今日 ':p[0]===day(1)?'明日 ':''}${md(p[0])}（${wd(p[0])}）`;
   $('count').textContent=k===ts.length?`第${sel+1}セット獲得。おつかれさま`:lite&&ts.slice(0,p[2]).every(t=>done.has(t[0]))?'タイムアウト中。今日はここまで、残りは予備の時間へ':`第${sel+1}セット　${k}点 / ${ts.length}点・${p[1]}`;
+  $('aml').replaceChildren(...amOf(sel).map(t=>{const id=DAY[sel]+t[0];if(OFF.includes(id)){const o=el('p',t[1],'off');o.append(el('small','この日は免除'));return o}const l=row([id,t[1],AMN[id]||t[2]||''])[0];l.querySelector('.min').remove();return l}));
   $('dots').replaceChildren(...ts.map((_,i)=>el('i',0,i<k?'on':'')));
-  const old=plan.slice(0,sel).filter(q=>q[0]<today).flatMap(q=>q[3].filter(t=>t[1]!==F[0]).map(t=>[t[0],t[1],md(q[0])+'の分',t[3]]));
+  const old=plan.slice(0,sel).filter(q=>q[0]<today).flatMap(q=>q[3].map(t=>[t[0],t[1],md(q[0])+'の分',t[3]]));
   let late=old.filter(t=>!done.has(t[0])).sort((a,b)=>rank(a[0],p[0])-rank(b[0],p[0]));
   const rm=view?0:RES[p[0]]||0,isT=p[0]===today;let picks=[];
   if(rm&&isT){
@@ -203,14 +243,24 @@ function draw(){
   cur=(tm&&pool.find(t=>t[0]===tm.id))||pool.find(t=>!skipped.includes(t[0]))||pool[0];
   $('now').hidden=!cur||view;
   if(cur){$('nt').textContent=cur[1];$('nn').textContent=note(cur);$('first').textContent='最初の一歩：'+cur[3];const e=est(cur);$('em').textContent=e+'分';$('less').disabled=e<=5;$('more').disabled=e>=60;$('skip').hidden=pool.length<2}
-  $('list').replaceChildren(...ts.flatMap((t,i)=>lite&&i===p[2]-1?[...row(t),el('p','タイムアウト：今日はここまででOK','ok')]:row(t)));
+  const box=[];ts.forEach((t,i)=>{
+    const n=slotOf(p[0],i);
+    if(!i||n!==slotOf(p[0],i-1)){
+      const g=ts.filter((_,j)=>slotOf(p[0],j)===n),h=el('h4',n),b=el('div',0,'box');
+      h.append(el('small',g.every(x=>done.has(x[0]))?'完了':`約${g.reduce((a,x)=>a+est(x),0)}分`));box.push(h,b);
+    }
+    box.at(-1).append(...row(t));
+    if(lite&&i===p[2]-1)box.at(-1).append(el('p','タイムアウト：今日はここまででOK','ok'));
+  });
+  $('list').replaceChildren(...box);
   $('late').hidden=!late.length;$('late1').replaceChildren(...late.slice(0,1).flatMap(row));
   $('lm').hidden=late.length<2;$('lm').firstChild.textContent=`ほかの残り ${late.length-1}`;$('late2').replaceChildren(...late.slice(1).flatMap(row));
   $('lt').textContent=`この日のリスト（全部で約${ts.reduce((a,x)=>a+est(x),0)}分）`;
-  $('sum').textContent=`全体 ${done.size} / ${ids.length} 完了`;
+  $('sum').textContent=`全体 ${pts()} / ${ids.length} 完了`;
   $('days').replaceChildren(...plan.map((q,i)=>{
     const b=el('button'),n=q[3].filter(t=>done.has(t[0])).length;
-    b.append(el('b',md(q[0])),q[0]===today?'今日':wd(q[0]),el('br'),n===q[3].length?'完了':`${n}/${q[3].length}`);
+    const m=/-01$/.test(q[0]);
+    b.append(q[0]===today?'今日':wd(q[0]),el('b',m?md(q[0]):q[0].slice(-2).replace(/^0/,''),m?'m':''));b.setAttribute('aria-label',`${md(q[0])}（${wd(q[0])}）${n===q[3].length?'完了':`${q[3].length}つ中${n}つ完了`}`);
     b.setAttribute('aria-pressed',i===sel);if(n===q[3].length)b.className='full';b.onclick=()=>go(i);return b;
   }));
   const full=!view&&k===ts.length,fl=plan.filter(bloom).length;
@@ -224,7 +274,7 @@ function draw(){
     const mins=left.reduce((a,x)=>a+est(x),0),b=el('b',String(k));b.append(el('small',` / ${ts.length}点`));
     $('w1').replaceChildren(b,el('span',left.length?`のこり約${mins}分`:'この日は完了！'));
     $('w2').textContent=left.length?`次：${left[0][1]}`:`第${sel+1}セット獲得`;
-    $('w3').textContent=`全体 ${done.size} / ${ids.length}点・${fl}セット獲得${late.length?`・前の日の残り ${late.length}つ`:''}`;
+    $('w3').textContent=`全体 ${pts()} / ${ids.length}点・${fl}セット獲得・朝練 ${amIds(sel).filter(x=>done.has(x)).length}/${amIds(sel).length}${late.length?`・前の日の残り ${late.length}つ`:''}`;
     $('count').textContent=`第${sel+1}セット・${p[1]}`;
     
   }
@@ -237,7 +287,7 @@ function tick(){
   $('est').hidden=!!on;$('go').hidden=on&&!over;
   if(cur){const e=est(cur),sf=on?tm.sofar:0,n=next(cur,sf);$('go').textContent=sf>=e?`あと${n}分続ける`:sf?`次の${n}分を始める`:e>20?`まず${n}分始める`:`${n}分で始める`}
   $('brk').hidden=!(over&&!tm.brk);$('ok').hidden=!!(on&&tm.brk);if(on)$('skip').hidden=true;
-  $('lead').textContent=on&&tm.brk?'休憩。次はこれ':lastPt?(lastPt===2?'マッチポイント！あと1点！':'セットポイント！あと1点！'):'今やるのは、これだけ';
+  $('lead').textContent=on&&tm.brk?'休憩。次はこれ':lastPt?(lastPt===2?'マッチポイント！あと1点！':'セットポイント！あと1点！'):[cur&&slotOf(plan[sel][0],plan[sel][3].indexOf(cur)),'今やるのは、これだけ'].filter(Boolean).join('：');
   if(!on)return;
   const s=Math.max(0,Math.ceil(ms/1000));
   $('clock').textContent=`${Math.floor(s/60)}:${pad(s%60)}`;
@@ -265,7 +315,7 @@ function status(ok){
   if(live)$('live').textContent=ok?'リアルタイムで表示中':'つなぎ直しています…';
 }
 function apply(){
-  const n=new Set(ids.filter(i=>!live&&i in queue?queue[i]:remote[i])),add=[...n].filter(i=>!done.has(i));
+  const n=new Set(every.filter(i=>!live&&i in queue?queue[i]:remote[i])),add=[...n].filter(i=>!done.has(i));
   if(n.size===done.size&&!add.length)return;
   done=n;if(!live)put(KEY,[...done]);draw();
   if(live&&!first&&add.length)cheer(add.at(-1));
@@ -302,12 +352,27 @@ const todayIdx=()=>{const i=plan.findIndex(p=>p[0]>=today);return i<0?plan.lengt
 const PG=$('pager'),pos=()=>Math.max(0,Math.min(plan.length-1,PG.scrollLeft/PG.clientWidth||0));
 let quiet=false,fresh=true,timer=0;
 plan.forEach(()=>PG.append(el('div',0,'pane')));
+// 冬休み全体。娘の画面は進んだ分だけ、見るだけの画面は順調か遅れかも出す（目安の分数で計算）
+function overall(){
+  const sum=a=>a.reduce((n,t)=>n+est(t),0),w=q=>q[3],un=q=>w(q).filter(t=>!done.has(t[0]));
+  const past=plan.filter(q=>q[0]<today),later=plan.filter(q=>q[0]>today),tot=sum(plan.flatMap(w)),left=sum(plan.flatMap(un));
+  const late=sum(past.flatMap(un)),ahead=sum(later.flatMap(w))-sum(later.flatMap(un)),pct=left?Math.min(99,Math.floor((tot-left)/tot*100)):100;
+  const spare=plan.filter(q=>q[0]>=today).reduce((n,q)=>n+(RES[q[0]]||0),0);
+  const bar=$('abar');bar.firstChild.style.width=(tot-left)/tot*100+'%';bar.setAttribute('aria-label',`冬休み全体の${pct}%完了`);
+  $('ap').textContent=`冬休み全体 ${pct}%`;$('pace').hidden=!live;bar.lastChild.hidden=!live||!past.length||!left;
+  $('all').className='';if(!live)return;
+  bar.lastChild.style.left=sum(past.flatMap(w))/tot*100+'%';
+  const [c,l,x]=!left?['good','完了','全部やりきりました']:late>=90||late>spare?['bad','遅れぎみ',`前の日の残り 約${late}分。予定の組み直しどき`]
+    :late?['warn','少し遅れ',`前の日の残り 約${late}分。予備（あと${spare}分）で戻せます`]
+    :ahead?['good','順調',`約${ahead}分、先に進んでいます`]:past.length?['good','順調','昨日までの分は全部終わっています']:['good','これから','ここからスタート'];
+  $('all').className=c;$('pl').textContent=l;$('pt').textContent=x;
+}
 const copy=()=>{const c=P.cloneNode(true);c.removeAttribute('id');c.inert=true;return c};
 function paint(){
   const own=sel;quiet=true;
   if(P.parentElement!==PG.children[own])PG.children[own].replaceChildren(P);
   plan.forEach((_,i)=>{if(i!==own){sel=i;draw();PG.children[i].replaceChildren(copy())}});
-  sel=own;draw();quiet=false;
+  sel=own;draw();quiet=false;overall();
   if(fresh){fresh=false;PG.scrollLeft=sel*PG.clientWidth}
   strip();
 }
@@ -325,14 +390,15 @@ function settle(){
   sel=i;skipped=[];PG.children[i].replaceChildren(P);quiet=true;draw();quiet=false;strip();
 }
 PG.addEventListener('scroll',()=>{strip();clearTimeout(timer);timer=setTimeout(settle,90)},{passive:true});
-new ResizeObserver(()=>{clearTimeout(timer);PG.scrollLeft=sel*PG.clientWidth;strip()}).observe(PG);
+let pw=0; // 高さだけ変わった時（「今日へ」が出た時など）は、めくりを止めない
+new ResizeObserver(()=>{if(pw===PG.clientWidth)return;pw=PG.clientWidth;clearTimeout(timer);PG.scrollLeft=sel*PG.clientWidth;strip()}).observe(PG);
 const go=i=>PG.scrollTo({left:i*PG.clientWidth,behavior:calm.matches||Math.abs(i-sel)>1?'auto':'smooth'});
 $('back').onclick=()=>go(todayIdx());
 function start(){
   const m=location.hash.match(/^#p-([a-z0-9]*)$/);today=day(0);
   const r=location.hash.match(/^#([kw])-([a-z0-9]{32,64})$/),old=get(MK,null);
   live=r?.[1]==='w';room=r?r[2]:m?null:old;
-  view=!!m||live;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:live?[]:get(KEY,[])).filter(x=>ids.includes(x)));
+  view=!!m||live;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:live?[]:get(KEY,[])).filter(x=>every.includes(x)));
   sel=plan.findIndex(p=>p[0]>=today);if(sel<0)sel=plan.length-1;
   if(room&&!live&&room!==old){done.forEach(i=>queue[i]=true);put(QK,queue);put(MK,room)}
   $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;document.body.classList.toggle('watch',live);fresh=true;live?$('mine').before($('back')):$('pager').after($('back'));
@@ -340,7 +406,7 @@ function start(){
 }
 $('mine').onclick=()=>{location.hash=''};
 $('send').onclick=async()=>{
-  const url=location.href.split('#')[0]+'#p-'+[...done].join(''),text=`冬休みの試合 ${plan.filter(bloom).length}/${plan.length}セット獲得（${done.size}/${ids.length}点）`;
+  const url=location.href.split('#')[0]+'#p-'+[...done].join(''),text=`冬休みの試合 ${plan.filter(bloom).length}/${plan.length}セット獲得（${pts()}/${ids.length}点）`;
   try{
     if(navigator.share)await navigator.share({text,url});
     else{await navigator.clipboard.writeText(text+'\n'+url);$('msg').textContent='コピーしました。LINEなどに貼って送れます。'}
