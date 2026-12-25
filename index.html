@@ -50,6 +50,17 @@ button:disabled{opacity:.4;cursor:default}
 #burst{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}#burst i{position:absolute;width:9px;height:14px;border-radius:2px}
 #fin{background:var(--soft);border-radius:16px;padding:22px 20px;text-align:center;margin-bottom:16px}#fin h2{font-size:25px;font-weight:600;margin:0}#fin p{margin:4px 0}
 .sets{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:14px auto}.sets span{display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 0 7px}.sets small{font-size:13px}.sets .won{background:var(--deep);border-color:var(--deep)}.sets .won small{color:#fff}.sets svg,.sets i{width:26px;height:26px}.sets i{border:2px dashed #c8c9d1;border-radius:50%}
+/* 見るだけの画面（スマホ向け） */
+#sum2{display:none}
+.watch #shared{padding:8px 16px;font-size:14px}.watch .wrap{max-width:560px;padding:14px 16px 32px}
+.watch .cols{display:block}.watch #head{padding-right:96px;min-height:66px;margin-bottom:10px}.watch #fig{width:88px}.watch h1{font-size:23px}.watch #count{font-size:14px;margin:0 0 6px}
+.watch #sum2{display:block;background:var(--deep);color:#fff;border-top:6px solid var(--acc);border-radius:14px;padding:14px 18px}
+#sum2 p{margin:0}#w1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#w1 b{font-size:46px;line-height:1.15;font-weight:800;color:#ffa468}#w1 b small{display:inline;font-size:20px;color:#fff;font-weight:600}#w1 span{font-size:17px;font-weight:600}
+#w2{margin-top:6px!important;font-size:16px}#w3{font-size:14px;color:#e3e4e8}
+.watch h3{font-size:15px;margin:18px 0 0}.watch label.t{min-height:46px;padding:8px 0;gap:10px;font-size:16px;line-height:1.4;cursor:default}.watch label.t small{font-size:13px}.watch label.t>.min{font-size:13px}
+.watch input[type=checkbox]{width:24px;height:24px;cursor:default}.watch input:checked{background-size:16px!important}.watch input:checked+span small{display:none}
+.watch #other{margin-top:16px}.watch #ob{display:none}.watch #sum{margin:0 0 10px;font-size:15px}
+.watch #days{grid-template-columns:repeat(7,1fr);gap:4px}.watch #days button{font-size:12px;padding:4px 0;border-radius:8px}.watch #days b{font-size:12px;letter-spacing:-.04em}.watch #days .full{background:var(--acc);border-color:var(--acc)}.watch #days .full[aria-pressed=true]{border-color:var(--deep)}
 [hidden]{display:none!important}
 @media(min-width:1000px){.wrap{max-width:1120px;padding:32px 36px 48px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}#now{padding:30px 28px}.cols h3:first-child{margin-top:0}}
 </style>
@@ -58,6 +69,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="shared" hidden><b id="live">送られてきた進捗</b>（見るだけ） <button class="o" id="mine">自分のチェック表を開く</button></div>
 <div class="wrap">
 <header id="head"><svg id="fig" viewBox="0 0 160 112" aria-hidden="true"><g stroke="#f57a24" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M4 40h22M0 54h18M8 98h16"/></g><g stroke="#868894" stroke-width="2" fill="none"><path d="M138 44V110" stroke-width="4"/><path d="M138 48h22M138 58h22M138 68h22M138 78h22M147 48v30M156 48v30"/></g><g fill="none" stroke="#2a2b33" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M64 47L54 71" stroke-width="14"/><path d="M66 45L80 34 90 17M62 46L78 53 87 43"/><path d="M53 74L38 83 24 73M55 75L50 93 35 102"/></g><circle cx="69" cy="29" r="8.5" fill="#2a2b33"/><g transform="translate(107 13)"><circle r="11" fill="#fff" stroke="#2a2b33" stroke-width="2"/><path d="M0 0Q1.5-7 8.6-6.8A11 11 0 0 1 10.2 4.1Q6 7 0 0" fill="#f57a24"/><g fill="none" stroke="#2a2b33" stroke-width="1.5"><path transform="rotate(0)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(120)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/><path transform="rotate(240)" d="M0 0Q1.5-7 8.6-6.8M-4-2.6Q-2-9 4.6-10"/></g></g></svg><h1 id="title"></h1><p id="count" aria-live="polite"></p><div id="dots" aria-hidden="true"></div></header>
+<section id="sum2" aria-live="polite"><p id="w1"></p><p id="w2"></p><p id="w3"></p></section>
 <div class="cols"><div>
 <section id="fin" hidden><h2>今日の分、完了</h2><p id="fm"></p><div id="fb"></div><p id="fc"></p></section>
 <section id="now">
@@ -198,6 +210,15 @@ function draw(){
   $('fc').textContent=fl===plan.length?'全14セット獲得':`勝利まで あと${plan.length-fl}セット`;
   $('fb').innerHTML=full?board():'';$('ob').innerHTML=full?'':board();
   $('sum').textContent+=`・${fl} / ${plan.length}セット獲得`;
+  if(live){
+    const mins=left.reduce((a,x)=>a+est(x),0),b=el('b',String(k));b.append(el('small',` / ${ts.length}点`));
+    $('w1').replaceChildren(b,el('span',left.length?`のこり約${mins}分`:'この日は完了！'));
+    $('w2').textContent=left.length?`次：${left[0][1]}`:`第${sel+1}セット獲得`;
+    $('w3').textContent=`全体 ${done.size} / ${ids.length}点・${fl}セット獲得${late.length?`・前の日の残り ${late.length}つ`:''}`;
+    $('count').textContent=`第${sel+1}セット・${p[1]}`;
+    $('sum').textContent='日にちを押すと、その日の中身が見られます';
+    [...$('days').children].forEach((x,i)=>x.classList.toggle('full',plan[i][3].every(t=>done.has(t[0]))));
+  }
   tick();
 }
 function tick(){
@@ -272,7 +293,7 @@ function start(){
   view=!!m||live;done=new Set((m?m[1].match(/[a-z]\d/g)||[]:live?[]:get(KEY,[])).filter(x=>ids.includes(x)));
   sel=plan.findIndex(p=>p[0]>=today);if(sel<0)sel=plan.length-1;
   if(room&&!live&&room!==old){done.forEach(i=>queue[i]=true);put(QK,queue);put(MK,room)}
-  $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;
+  $('live').textContent=live?'つないでいます…':'送られてきた進捗';$('mine').hidden=live;document.body.classList.toggle('watch',live);
   $('shared').hidden=!view;$('send').hidden=view;$('other').open=view;draw();connect();
 }
 $('mine').onclick=()=>{location.hash=''};
