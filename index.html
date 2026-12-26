@@ -90,7 +90,7 @@ button:disabled{opacity:.4;cursor:default}
 /* 3つあって幅がせまい時は、1つ目を上の段に */
 .watch #aml{grid-auto-flow:row;grid-template-columns:1fr 1fr}.watch #aml>:first-child:nth-last-child(3){grid-column:1/-1}.watch #aml>:first-child:nth-last-child(3)~*{border-top:1px solid var(--line)}.watch #aml>:nth-child(2):nth-last-child(2){box-shadow:none!important}
 [hidden]{display:none!important}
-@media(min-width:1000px){#aml{grid-auto-flow:row;grid-template-columns:1fr 1fr}#aml>:first-child:nth-last-child(3){grid-column:1/-1}#aml>:first-child:nth-last-child(3)~*{border-top:1px solid var(--line)}#aml>:nth-child(2):nth-last-child(2){box-shadow:none!important}.wrap{max-width:1120px}.pane{padding:26px 32px 96px}#days{padding:14px 24px 4px}#all{padding:8px 32px 10px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}#now{padding:32px 30px 30px}.cols h3:first-child{margin-top:0}}
+@media(min-width:1000px){#aml{grid-auto-flow:row;grid-template-columns:1fr 1fr}#aml>:first-child:nth-last-child(3){grid-column:1/-1}#aml>:first-child:nth-last-child(3)~*{border-top:1px solid var(--line)}#aml>:nth-child(2):nth-last-child(2){box-shadow:none!important}.wrap{max-width:1120px}.pane{padding:26px 32px 96px}#days{padding:14px 24px 4px}#all{padding:8px 32px 10px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}#now{padding:32px 30px 30px}.cols h3:first-child,#late[hidden]+#lt{margin-top:0}#late:first-child{margin-top:0}}
 </style>
 </head>
 <body class="paged">
@@ -113,7 +113,7 @@ button:disabled{opacity:.4;cursor:default}
 <div>
  <h3 id="lt">この日のリスト</h3><div id="list"></div><div id="lb"><button class="o" id="light"></button><small id="ln"></small></div>
  <section id="res" hidden><h3 id="rt"></h3><p id="rn"></p><div id="rl"></div></section>
- <section id="late" hidden><h3>前の日の残り</h3><small>余裕がある日に、1つだけ</small><div id="late1"></div><details id="lm"><summary></summary><div id="late2"></div></details></section>
+ <section id="late" hidden><h3>前の日の残り</h3><small id="lh"></small><div id="late1"></div><details id="lm"><summary></summary><div id="late2"></div></details></section>
 </div></div>
 <details id="other"><summary>全体の進み具合</summary><p id="sum"></p><div id="ob"></div></details>
 <p id="msg" aria-live="polite"></p><p id="sync"></p>
@@ -259,7 +259,9 @@ function draw(){
   $('res').hidden=!rm;$('rt').textContent=`予備の時間（${rm}分）`;
   $('rn').textContent=!isT?'残りが出たらここでやる。なければ自由時間':!picks.length?'残りはなし。この時間は自由時間':pl.length?'この日の分が終わったら、これをやる':'予備の分も完了。ここからは自由時間';
   $('rl').replaceChildren(...picks.flatMap(row));
-  pool=lite?ts.slice(0,p[2]).filter(t=>!done.has(t[0])):left.length?left:pl;
+  // 残りが2つまでなら、今日の分より先にカードへ。3つ以上は組み直すので、今日の分を先に
+  const head=!rm&&!lite&&sel===todayIdx()&&late.length<3?late:[];
+  pool=head.length?[...head,...left]:lite?ts.slice(0,p[2]).filter(t=>!done.has(t[0])):left.length?left:pl;
   const rest=LMAX-light.length;
   $('lb').hidden=view||!isT||!p[2]||(!lite&&!left.length);$('light').hidden=!lite&&rest<=0;
   $('light').textContent=lite?'試合に戻る（全部やる）':`今日はしんどい：タイムアウト（あと${rest}回）`;
@@ -278,8 +280,11 @@ function draw(){
     if(lite&&i===p[2]-1)box.at(-1).append(el('p','タイムアウト：今日はここまででOK','ok'));
   });
   $('list').replaceChildren(...box);
-  $('late').hidden=!late.length;$('late1').replaceChildren(...late.slice(0,1).flatMap(row));
-  $('lm').hidden=late.length<2;$('lm').firstChild.textContent=view?`ほかの残り ${late.length-1}`:'ほかの残り（いつやるかは、おうちの人と決めよう）';$('late2').replaceChildren(...late.slice(1).flatMap(row));
+  // 残りは今日の画面だけに出す。ふだんはこの日のリストの上（縦では毎朝やることの下）、予備がある日は予備の下
+  $('lh').textContent=head.length?'最初に終わらせよう':'いつやるかは、おうちの人と決めよう';
+  $('late').hidden=!late.length||sel!==todayIdx();rm?$('res').after($('late')):$('lt').before($('late'));
+  $('late1').replaceChildren(...late.slice(0,1).flatMap(row));
+  $('lm').hidden=late.length<2;$('lm').firstChild.textContent=view?`ほかの残り ${late.length-1}`:'ほかの残り';$('late2').replaceChildren(...late.slice(1).flatMap(row));
   $('lt').textContent=`この日のリスト（全部で約${ts.reduce((a,x)=>a+est(x),0)}分）`;
   $('sum').textContent=`全体 ${pts()} / ${ids.length} 完了`;
   $('days').replaceChildren(...plan.map((q,i)=>{
@@ -298,7 +303,7 @@ function draw(){
   if(live){
     const mins=left.reduce((a,x)=>a+est(x),0),b=el('b',String(k));b.append(el('small',` / ${ts.length}点`));
     $('w1').replaceChildren(b,el('span',left.length?`のこり約${mins}分`:'この日は完了！'));
-    $('w2').textContent=left.length?`次：${left[0][1]}`:`第${sel+1}セット獲得`;
+    $('w2').textContent=left.length?`次：${(head[0]||left[0])[1]}`:`第${sel+1}セット獲得`;
     $('w3').textContent=`全体 ${pts()} / ${ids.length}点・${fl}セット獲得${DAY[sel]?`・毎朝 ${amIds(sel).filter(x=>done.has(x)).length}/${amIds(sel).length}`:''}${late.length?`・前の日の残り ${late.length}つ`:''}`;
     $('count').textContent=`第${sel+1}セット・${p[1]}`;
     
@@ -306,13 +311,15 @@ function draw(){
   if(!quiet)return paint();
   tick();
 }
+// その日の分か予備に入れた分か（どちらでもなければ前の日の残り）
+const own=i=>plan[sel][3].some(t=>t[0]===i)||(res[plan[sel][0]]||[]).includes(i);
 function tick(){
   const on=tm&&(tm.brk||tm.id===cur?.[0])&&!view,ms=on?tm.end-Date.now():0,over=on&&ms<=0;
   $('timer').hidden=!on;$('first').hidden=!!on;$('stop').hidden=!on;
   $('est').hidden=!!on;$('go').hidden=on&&!over;
   if(cur){const e=est(cur),sf=on?tm.sofar:0,n=next(cur,sf);$('go').textContent=sf>=e?`あと${n}分続ける`:sf?`次の${n}分を始める`:e>20?`まず${n}分始める`:`${n}分で始める`}
   $('brk').hidden=!(over&&!tm.brk);$('ok').hidden=!!(on&&tm.brk&&!over)||!!(cur&&items(cur).length);if(on)$('skip').hidden=true;
-  $('lead').textContent=on&&tm.brk?'休憩。次はこれ':lastPt?(lastPt===2?'マッチポイント！あと1点！':'セットポイント！あと1点！'):[cur&&slotOf(plan[sel][0],plan[sel][3].indexOf(cur)),'今やるのは、これだけ'].filter(Boolean).join('：');
+  $('lead').textContent=on&&tm.brk?'休憩。次はこれ':cur&&!own(cur[0])?'前の日の残り：まずは、これだけ':lastPt?(lastPt===2?'マッチポイント！あと1点！':'セットポイント！あと1点！'):[cur&&slotOf(plan[sel][0],plan[sel][3].indexOf(cur)),'今やるのは、これだけ'].filter(Boolean).join('：');
   if(!on)return;
   const s=Math.max(0,Math.ceil(ms/1000));
   $('clock').textContent=`${Math.floor(s/60)}:${pad(s%60)}`;
